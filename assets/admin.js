@@ -88,7 +88,17 @@
       el('w_craft').innerHTML = state.crafts.map(function (c) {
         return '<option value="' + esc(c.id) + '">' + esc(c.name_ar) + '</option>';
       }).join('');
+      fillGovernorates();
     });
+  }
+
+  function fillGovernorates() {
+    var sel = el('w_gov');
+    if (!sel) return;
+    sel.innerHTML = (window.EGYPT || []).map(function (g) {
+      return '<option value="' + esc(g.slug) + '">' + esc(g.name) + '</option>';
+    }).join('');
+    sel.value = 'giza';
   }
 
   function loadWorkers() {
@@ -139,6 +149,7 @@
     el('w_name').value = w.full_name || '';
     el('w_phone').value = w.phone || '';
     el('w_area').value = w.area || '';
+    if (el('w_gov')) el('w_gov').value = w.governorate || 'giza';
     el('w_headline').value = w.headline || '';
     el('w_avail').checked = !!w.is_available;
     el('w_craft').value = w.craft_id;
@@ -204,6 +215,7 @@
     var craftId = el('w_craft').value;
     var price = Number(el('w_price').value || 0);
     var area = el('w_area').value.trim();
+    var gov = el('w_gov') ? el('w_gov').value : '';
     var headline = el('w_headline').value.trim();
     var available = el('w_avail').checked;
 
@@ -224,6 +236,7 @@
         full_name: name,
         phone: '+' + '20' + phone.slice(1),
         craft_id: craftId,
+        governorate: gov || null,
         area: area,
         headline: headline || null,
         is_available: available,
