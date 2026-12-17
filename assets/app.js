@@ -354,6 +354,23 @@
       });
     }
 
+    function distText(w) {
+      var loc = state.loc;
+      if (loc && loc.lat != null && loc.lon != null && w.lat != null && w.lng != null) {
+        var R = 6371;
+        var dLat = (Number(w.lat) - Number(loc.lat)) * Math.PI / 180;
+        var dLon = (Number(w.lng) - Number(loc.lon)) * Math.PI / 180;
+        var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(Number(loc.lat) * Math.PI / 180) * Math.cos(Number(w.lat) * Math.PI / 180) *
+          Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        var km = 2 * R * Math.asin(Math.sqrt(a));
+        if (km < 1) return 'أقل من كيلو';
+        return (km < 10 ? km.toFixed(1) : String(Math.round(km))) + ' كم';
+      }
+      if (w.distance_km != null && w.distance_km !== '') return w.distance_km + ' كم';
+      return '';
+    }
+
     function renderWorkers() {
       var gov = state.loc && state.loc.gov && state.loc.gov !== 'all' ? state.loc.gov : null;
       var list = state.workers.filter(function (w) {
@@ -371,7 +388,7 @@
         return '<article class="wcard" data-id="' + esc(w.id) + '">' +
           '<div class="wphoto"><img src="' + photoFor(w.photo_url) + '" alt=""><span class="dot"></span></div>' +
           '<div class="winfo"><div class="wname">' + esc(w.full_name) + '</div>' +
-          '<div class="wcraft">' + esc(w.craft_name) + (w.distance_km != null && w.distance_km !== '' ? ' <span style="color:#C3CAD6">•</span> <span class="num">' + esc(w.distance_km) + ' كم</span>' : '') + '</div>' +
+          '<div class="wcraft">' + esc(w.craft_name) + (distText(w) ? ' <span style="color:#C3CAD6">•</span> <span class="num">' + esc(distText(w)) + '</span>' : '') + '</div>' +
           '<div class="wmeta">' + stars() + ' <span class="num">' + Number(w.rating).toFixed(1) + '</span> <u>(<span class="num">' + num(w.jobs_done) + '</span> شغلانة)</u></div></div>' +
           '<div class="wact"><div class="wprice">من <b><span class="num">' + num(w.min_price_egp) + '</span> جنيه</b></div>' +
           '<div class="wa" data-wa="' + esc(w.whatsapp_phone || w.phone) + '"><svg class="ic" style="width:14px;height:14px;fill:#fff"><use href="#i-wa"/></svg> واتساب</div></div></article>';
