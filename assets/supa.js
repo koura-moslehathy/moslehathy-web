@@ -51,6 +51,13 @@
     });
   }
 
+  function refreshSession(refreshToken) {
+    return request('/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      body: { refresh_token: refreshToken }
+    });
+  }
+
   function login(phone, password) {
     return request('/auth/v1/token?grant_type=password', {
       method: 'POST',
@@ -182,5 +189,5 @@
     throw new Error('unknown endpoint ' + path);
   }
 
-  window.SupaBackend = { handle: handle, phoneToEmail: phoneToEmail, configured: Boolean(URL_BASE && KEY) };
+  window.SupaBackend = { handle: handle, phoneToEmail: phoneToEmail, refresh: refreshSession, configured: Boolean(URL_BASE && KEY) };
 })();
