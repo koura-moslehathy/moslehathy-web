@@ -92,9 +92,11 @@
   }
 
   function loadWorkers() {
-    return request('/rest/v1/worker_directory?select=*&order=created_at.desc', { token: token() }).then(function (rows) {
+    return request('/rest/v1/worker_directory?select=*&order=full_name.asc', { token: token() }).then(function (rows) {
       state.workers = rows || [];
       renderList();
+    }).catch(function (err) {
+      el('list').innerHTML = '<p class="hint">مش قادر أجيب القايمة: ' + esc(err && err.message ? err.message : '') + '</p>';
     });
   }
 
