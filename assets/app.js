@@ -440,6 +440,58 @@
     }
   };
 
+  pages['rating'] = function () {
+    if (!requireAuth()) return;
+    var bookingId = param('booking');
+    var workerId = param('worker');
+    var picked = 0;
+
+    function paintStars() {
+      el('#stars').innerHTML = [1, 2, 3, 4, 5].map(function (n) {
+        var on = n <= picked;
+        return '<button type="button" data-n="' + n + '" style="border:0;background:transparent;padding:2px">' +
+          '<svg class="ic" style="width:34px;height:34px;fill:' + (on ? '#F59E0B' : '#E2E8F0') + '"><use href="#i-star"/></svg></button>';
+      }).join('');
+      els('#stars [data-n]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          picked = Number(b.getAttribute('data-n'));
+          paintStars();
+        });
+      });
+    }
+    paintStars();
+
+    if (workerId) {
+      api('/api/workers/' + encodeURIComponent(workerId)).then(function (d) {
+        var w = d.worker || {};
+        el('#rateCard').innerHTML = '<div class="ocard" style="padding:13px 14px;display:flex;align-items:center;gap:11px">' +
+          '<img src="' + photoFor(w.photo_url) + '" alt="" style="width:52px;height:52px;border-radius:14px;object-fit:cover">' +
+          '<div><div style="font-size:14px;font-weight:900;color:#0F172A">' + esc(w.full_name || '') + '</div>' +
+          '<div style="font-size:11.5px;color:#5C6878;font-weight:700;margin-top:2px">' + esc(w.craft_name || '') + '</div></div></div>';
+        el('#rateSub').textContent = 'شغلك مع ' + (w.full_name || 'الصنايعي') + ' خلص. قولنا رأيك.';
+      }).catch(function () { el('#rateCard').innerHTML = ''; });
+    } else {
+      el('#rateCard').innerHTML = '';
+    }
+
+    el('#rateSave').addEventListener('click', function () {
+      if (!picked) return notice('اختار عدد النجوم الأول', 'err');
+      var btn = el('#rateSave');
+      btn.disabled = true;
+      btn.textContent = 'بنبعت…';
+      api('/api/reviews', { method: 'POST', body: { booking_id: bookingId || null, worker_id: workerId, rating: picked, comment: el('#rateComment').value.trim() } })
+        .then(function () {
+          notice('شكراً! تقييمك اتحفظ', 'ok');
+          setTimeout(function () { location.replace('orders.html'); }, 900);
+        })
+        .catch(function (e) {
+          btn.disabled = false;
+          btn.textContent = 'ابعث التقييم';
+          notice(e.message, 'err');
+        });
+    });
+  };
+
   pages['addresses'] = function () {
     if (!requireAuth()) return;
     var picked = null;
@@ -760,12 +812,8 @@
       });
       els('#orderList [data-review]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          var rating = Number(prompt('قيّم الخدمة من 1 لـ 5', '5'));
-          if (!rating || rating < 1 || rating > 5) return;
-          var comment = prompt('اكتب رأيك (اختياري)') || '';
-          api('/api/reviews', { method: 'POST', body: { booking_id: btn.getAttribute('data-review'), rating: rating, comment: comment, worker_id: btn.getAttribute('data-worker') } })
-            .then(function () { notice('شكراً، تقييمك اتسجل.', 'ok'); })
-            .catch(function (err) { notice(err.message, 'err'); });
+          location.href = 'rating.html?booking=' + encodeURIComponent(btn.getAttribute('data-review')) +
+            '&worker=' + encodeURIComponent(btn.getAttribute('data-worker'));
         });
       });
     }
