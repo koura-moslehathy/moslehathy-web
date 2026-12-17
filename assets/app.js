@@ -215,11 +215,127 @@
     el('#password').addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
   };
 
+  // ---------- location / governorates ----------
+  var LOC_KEY = 'moslehathy.loc';
+  function getLoc() {
+    try { return JSON.parse(localStorage.getItem(LOC_KEY) || 'null'); } catch (e) { return null; }
+  }
+  function setLoc(loc) {
+    try { localStorage.setItem(LOC_KEY, JSON.stringify(loc)); } catch (e) {}
+  }
+  function govBySlug(slug) {
+    return (window.EGYPT || []).filter(function (x) { return x.slug === slug; })[0] || null;
+  }
+  function govName(slug) { var g = govBySlug(slug); return g ? g.name : 'كل مصر'; }
+  function normAr(t) {
+    return String(t || '')
+      .replace(/محافظة|محافظه/g, '')
+      .replace(/\s+/g, ' ')
+      .replace(/^ال/, '')
+      .trim();
+  }
+  function matchGov(raw) {
+    var n = normAr(raw);
+    if (!n) return null;
+    var hit = null;
+    (window.EGYPT || []).some(function (g) {
+      if (normAr(g.name) === n) { hit = g; return true; }
+      return false;
+    });
+    if (hit) return hit;
+    (window.EGYPT || []).some(function (g) {
+      var gn = normAr(g.name);
+      if (n.indexOf(gn) > -1 || gn.indexOf(n) > -1) { hit = g; return true; }
+      return false;
+    });
+    return hit;
+  }
+  function renderLocChip() {
+    var chip = document.getElementById('locText');
+    if (!chip) return;
+    var loc = getLoc();
+    if (loc && loc.city) chip.textContent = loc.city;
+    else if (loc && loc.gov && loc.gov !== 'all') chip.textContent = govName(loc.gov);
+    else chip.textContent = 'كل مصر';
+  }
+  function openAreaPicker(done) {
+    var old = document.getElementById('areaPicker');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var wrap = document.createElement('div');
+    wrap.id = 'areaPicker';
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;background:rgba(15,23,42,.45)';
+    wrap.innerHTML =
+      '<div style="background:#fff;width:100%;max-height:84%;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px">' +
+          '<b style="font-size:15px;font-weight:900;color:#0F172A">اختار منطقتك</b>' +
+          '<button type="button" id="apClose" style="border:0;background:#F1F5F9;border-radius:10px;padding:6px 10px;font-family:Cairo,sans-serif;font-weight:800;font-size:12px;color:#334155">قفل</button>' +
+        '</div>' +
+        '<div style="padding:0 16px 8px">' +
+          '<button type="button" id="apGeo" style="width:100%;border:1px solid #FED7AA;background:#FFF7ED;border-radius:14px;padding:11px 12px;font-family:Cairo,sans-serif;font-weight:900;font-size:13px;color:#C2410C">استخدم موقعي دلوقتي</button>' +
+          '<div id="apHint" style="font-size:11px;color:#5C6878;font-weight:700;text-align:center;margin-top:6px;min-height:14px"></div>' +
+        '</div>' +
+        '<div id="apList" style="overflow-y:auto;padding:0 10px 16px"></div>' +
+        '<div style="padding:6px 16px 12px;font-size:10px;color:#7A8598;font-weight:700;text-align:center">بيانات المواقع من OpenStreetMap</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+
+    function close() { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }
+    function finish(loc) { setLoc(loc); close(); if (done) done(loc); }
+    function row(label, sub, onClick) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.style.cssText = 'display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-bottom:1px solid #EDF1F7;background:#fff;padding:12px 8px;font-family:Cairo,sans-serif;font-weight:800;font-size:13px;color:#0F172A;text-align:right';
+      b.innerHTML = '<span>' + label + '</span>' + (sub ? '<span style="font-size:11px;font-weight:700;color:#5C6878">' + sub + '</span>' : '');
+      b.addEventListener('click', onClick);
+      return b;
+    }
+    function showGovs() {
+      var list = document.getElementById('apList');
+      list.innerHTML = '';
+      list.appendChild(row('كل مصر', '', function () { finish({ gov: 'all', city: null }); }));
+      (window.EGYPT || []).forEach(function (g) {
+        list.appendChild(row(g.name, g.cities.length + ' منطقة', function () { showCities(g); }));
+      });
+    }
+    function showCities(g) {
+      var list = document.getElementById('apList');
+      list.innerHTML = '';
+      list.appendChild(row('رجوع', g.name, showGovs));
+      list.appendChild(row('المحافظة كلها', g.name, function () { finish({ gov: g.slug, city: g.name }); }));
+      g.cities.forEach(function (c) {
+        list.appendChild(row(c, g.name, function () { finish({ gov: g.slug, city: c }); }));
+      });
+    }
+    document.getElementById('apClose').addEventListener('click', close);
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+    document.getElementById('apGeo').addEventListener('click', function () {
+      var hint = document.getElementById('apHint');
+      if (!navigator.geolocation) { hint.textContent = 'المتصفح مش بيدعم تحديد الموقع، اختار من القايمة.'; return; }
+      hint.textContent = 'بندور على موقعك…';
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        var lat = pos.coords.latitude, lon = pos.coords.longitude;
+        fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=ar&lat=' + lat + '&lon=' + lon)
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            var a = (j && j.address) || {};
+            var m = matchGov(a.state || a.region || a.county || '');
+            if (!m) { hint.textContent = 'معرفناش نحول موقعك لمحافظة، اختار من القايمة.'; return; }
+            var city = a.city || a.town || a.village || a.suburb || a.county || '';
+            finish({ gov: m.slug, city: city || m.name, lat: lat, lon: lon });
+          })
+          .catch(function () { hint.textContent = 'مش قادرين نوصل لخدمة المواقع، اختار من القايمة.'; });
+      }, function () {
+        hint.textContent = 'مقدرناش نعرف موقعك، اختار منطقتك من القايمة.';
+      }, { timeout: 9000, maximumAge: 600000 });
+    });
+    showGovs();
+  }
+
   pages['home'] = function () {
     if (!requireAuth()) return;
     var session = getSession();
     el('#greetName').textContent = (session.profile && session.profile.full_name ? session.profile.full_name.split(' ')[0] : 'بيك');
-    var state = { craft: null, workers: [], crafts: [], search: '' };
+    var state = { craft: null, workers: [], crafts: [], search: '', loc: getLoc() };
 
     function renderCrafts() {
       el('#cats').innerHTML = state.crafts.map(function (c, i) {
@@ -239,12 +355,16 @@
     }
 
     function renderWorkers() {
+      var gov = state.loc && state.loc.gov && state.loc.gov !== 'all' ? state.loc.gov : null;
       var list = state.workers.filter(function (w) {
+        if (gov && w.governorate !== gov) return false;
         if (!state.search) return true;
         return (w.full_name || '').indexOf(state.search) > -1 || (w.craft_name || '').indexOf(state.search) > -1;
       });
       if (!list.length) {
-        el('#workerList').innerHTML = '<div class="empty">مفيش صنايعية هنا<br>جرّب تصنيف تاني.</div>';
+        el('#workerList').innerHTML = gov
+          ? '<div class="empty">مفيش صنايعية في ' + esc(govName(gov)) + ' لسه<br>جرّب محافظة تانية أو شوف كل مصر.</div>'
+          : '<div class="empty">مفيش صنايعية هنا<br>جرّب تصنيف تاني.</div>';
         return;
       }
       el('#workerList').innerHTML = list.map(function (w) {
@@ -288,6 +408,19 @@
       renderCrafts();
       loadWorkers();
     });
+
+    renderLocChip();
+    var locBtn = el('#locBtn');
+    if (locBtn) {
+      locBtn.addEventListener('click', function () {
+        openAreaPicker(function (loc) {
+          state.loc = loc;
+          setLoc(loc);
+          renderLocChip();
+          renderWorkers();
+        });
+      });
+    }
   };
 
   pages['details'] = function () {
