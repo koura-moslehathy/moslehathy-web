@@ -440,6 +440,11 @@
     }
   };
 
+  pages['help'] = function () {
+    var btn = el('#helpOrders');
+    if (btn) btn.addEventListener('click', function () { location.href = 'orders.html'; });
+  };
+
   pages['rating'] = function () {
     if (!requireAuth()) return;
     var bookingId = param('booking');
@@ -869,6 +874,7 @@
     el('#toOrders').addEventListener('click', function () { location.href = 'orders.html'; });
 
     el('#toAddresses').addEventListener('click', function () { location.href = 'addresses.html'; });
+    el('#toHelp') && el('#toHelp').addEventListener('click', function () { location.href = 'help.html'; });
     el('#toAddressesX') && el('#toAddressesX').addEventListener('click', function () {
       openSheet('عناويني',
         (savedAddress
