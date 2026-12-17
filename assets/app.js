@@ -21,10 +21,28 @@
     options = options || {};
     if (!API && window.SupaBackend && window.SupaBackend.configured) {
       var stored = getSession();
-      return window.SupaBackend.handle(path, Object.assign({}, options, {
+      var ctx = Object.assign({}, options, {
         token: stored && stored.access_token,
         userId: stored && stored.profile && stored.profile.id
-      }));
+      });
+      return window.SupaBackend.handle(path, ctx).catch(function (err) {
+        // The access token lives one hour. Renew it instead of showing the user an error.
+        var expired = err && (err.status === 401 || /jwt|token|expired/i.test(err.message || ''));
+        if (!expired || !stored || !stored.refresh_token || !window.SupaBackend.refresh) throw err;
+        return window.SupaBackend.refresh(stored.refresh_token).then(function (fresh) {
+          var next = Object.assign({}, stored, {
+            access_token: fresh.access_token,
+            refresh_token: fresh.refresh_token || stored.refresh_token
+          });
+          setSession(next);
+          ctx.token = next.access_token;
+          return window.SupaBackend.handle(path, ctx);
+        }).catch(function () {
+          setSession(null);
+          if (location.pathname.indexOf('login.html') < 0) location.replace('login.html');
+          throw err;
+        });
+      });
     }
     var headers = { 'Content-Type': 'application/json' };
     if (token()) headers.Authorization = 'Bearer ' + token();
