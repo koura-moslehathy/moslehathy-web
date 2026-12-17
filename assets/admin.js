@@ -221,6 +221,8 @@
 
     photoPromise.then(function (photoUrl) {
       var workerBody = {
+        full_name: name,
+        phone: '+' + '20' + phone.slice(1),
         craft_id: craftId,
         area: area,
         headline: headline || null,
@@ -231,13 +233,8 @@
 
       if (state.editing) {
         var id = state.editing.id;
-        return request('/rest/v1/profiles?id=eq.' + id, {
-          method: 'PATCH', token: token(), headers: { Prefer: 'return=representation' },
-          body: { full_name: name, phone: '+' + '20' + phone.slice(1) }
-        }).then(function () {
-          return request('/rest/v1/workers?id=eq.' + id, {
-            method: 'PATCH', token: token(), headers: { Prefer: 'return=representation' }, body: workerBody
-          });
+        return request('/rest/v1/workers?id=eq.' + id, {
+          method: 'PATCH', token: token(), headers: { Prefer: 'return=representation' }, body: workerBody
         }).then(function () {
           return serviceOf(id);
         }).then(function (svc) {
@@ -255,14 +252,9 @@
       }
 
       var newId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + '-0000-4000-8000-000000000000';
-      return request('/rest/v1/profiles', {
+      return request('/rest/v1/workers', {
         method: 'POST', token: token(), headers: { Prefer: 'return=representation' },
-        body: { id: newId, full_name: name, phone: '+' + '20' + phone.slice(1), role: 'worker' }
-      }).then(function () {
-        return request('/rest/v1/workers', {
-          method: 'POST', token: token(), headers: { Prefer: 'return=representation' },
-          body: Object.assign({ id: newId }, workerBody)
-        });
+        body: Object.assign({ id: newId }, workerBody)
       }).then(function () {
         return request('/rest/v1/worker_services', {
           method: 'POST', token: token(), headers: { Prefer: 'return=representation' },
@@ -289,7 +281,6 @@
     if (!confirm('حذف ' + (w.full_name || 'الصنايعي') + ' نهائياً؟')) return;
     request('/rest/v1/worker_services?worker_id=eq.' + id, { method: 'DELETE', token: token() })
       .then(function () { return request('/rest/v1/workers?id=eq.' + id, { method: 'DELETE', token: token() }); })
-      .then(function () { return request('/rest/v1/profiles?id=eq.' + id, { method: 'DELETE', token: token() }); })
       .then(function () { return loadWorkers(); })
       .then(function () { msg('اتحذف من الموقع', 'ok'); })
       .catch(function (err) { msg('مش عارف أحذفه: ' + (err.message || '')); });
