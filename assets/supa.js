@@ -108,6 +108,14 @@
         return { worker: parts[0][0], services: parts[1] || [], reviews: parts[2] || [] };
       });
     }
+    if (path === '/api/me' && options.method === 'PATCH') {
+      return request('/rest/v1/profiles?id=eq.' + options.userId, {
+        method: 'PATCH',
+        token: token,
+        headers: { Prefer: 'return=representation' },
+        body: { full_name: body.full_name }
+      }).then(function (rows) { return { profile: (rows && rows[0]) || null }; });
+    }
     if (path === '/api/me') {
       return request('/rest/v1/profiles?select=id,phone,full_name,role,avatar_url&id=eq.' + options.userId, { token: token })
         .then(function (rows) {
@@ -139,6 +147,14 @@
           service_price_egp: body.service_price_egp || 0
         }
       }).then(function (rows) { return { booking: rows && rows[0] }; });
+    }
+    if (path.indexOf('/api/bookings/') === 0 && path.indexOf('/status') < 0) {
+      var oneBooking = path.slice('/api/bookings/'.length);
+      return request('/rest/v1/bookings?select=' + encodeURIComponent(SELECT_BOOKING) + '&id=eq.' + encodeURIComponent(oneBooking), { token: token })
+        .then(function (rows) {
+          if (!rows || !rows[0]) throw new Error('الحجز مش موجود');
+          return { booking: rows[0] };
+        });
     }
     if (path.indexOf('/api/bookings/') === 0 && path.indexOf('/status') > 0) {
       var bookingId = path.slice('/api/bookings/'.length).replace('/status', '');
