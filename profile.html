@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المصلحتي — حسابي</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#F8FAFC}
+body{font-family:'Cairo',sans-serif;direction:rtl;-webkit-font-smoothing:antialiased;
+  text-rendering:geometricPrecision;font-feature-settings:'kern' 1;}
+.screen{position:relative;width:390px;height:844px;overflow:hidden;background:#F8FAFC;
+  font-family:'Cairo',sans-serif;color:#0F172A;font-weight:500;}
+.ic{display:block;flex:0 0 auto;width:18px;height:18px}
+.cta{flex:1;height:58px;border-radius:16px;background:#F97316;color:#fff;font-family:'Cairo',sans-serif;
+  font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:6px;
+  box-shadow:0 8px 18px rgba(249,115,22,.35);border:0}
+img{display:block}
+.num{font-variant-numeric:tabular-nums;unicode-bidi:isolate;direction:ltr;display:inline-block}
+.tabbar{position:absolute;bottom:0;right:0;left:0;height:76px;background:#fff;
+  border-top:1px solid #E7EDF5;display:flex;align-items:center;padding:0 12px 6px;
+  box-shadow:0 -6px 20px rgba(15,23,42,.05)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#93A0B4;font-size:10.5px;font-weight:700}
+.tab .ic{width:21px;height:21px}
+.tab.on{color:#F97316}
+.tab.on .ic{stroke-width:2.2}
+
+
+.phead{background:radial-gradient(120% 120% at 88% -20%,#1E2B45 0%,#0F172A 60%);padding:16px 16px 0;
+  border-radius:0 0 24px 24px;color:#fff}
+.prow1{display:flex;align-items:center;justify-content:space-between}
+.ptitle{font-size:21px;font-weight:900}
+.pbtn{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center}
+.pbtn .ic{width:16px;height:16px;color:#fff}
+.pcard{display:flex;align-items:center;gap:12px;margin-top:14px;padding-bottom:18px}
+.pava{width:62px;height:62px;border-radius:50%;background:#F97316;display:grid;place-items:center;font-size:26px;
+  font-weight:900;color:#fff;border:3px solid rgba(255,255,255,.18);flex:0 0 62px}
+.pcard b{display:block;font-size:18px;font-weight:900;letter-spacing:-.2px}
+.pcard i{font-style:normal;display:block;font-size:12.5px;color:#94A3B8;font-weight:600;margin-top:2px}
+.pedit{margin-right:auto;font-size:11px;font-weight:800;color:#F97316;background:rgba(249,115,22,.14);
+  padding:7px 11px;border-radius:9px}
+.pstats{display:flex;background:#fff;border-radius:16px;padding:12px 4px;transform:translateY(18px);
+  box-shadow:0 10px 24px rgba(15,23,42,.14);color:#0F172A}
+.pstat{flex:1;text-align:center;border-left:1px solid #EDF1F7}
+.pstat:last-child{border-left:0}
+.pstat b{display:block;font-size:16px;font-weight:900}
+.pstat span{display:block;font-size:10.5px;color:#8A94A6;font-weight:700;margin-top:1px}
+.pwrap{padding:32px 16px 0}
+.group{background:#fff;border:1px solid #E7EDF5;border-radius:16px;overflow:hidden;margin-bottom:12px}
+.item{display:flex;align-items:center;gap:11px;padding:0 13px;height:56px;border-bottom:1px solid #F0F3F8;
+  font-size:13.5px;font-weight:700;color:#0F172A}
+.item:last-child{border-bottom:0}
+.item .ic{width:17px;height:17px;color:#64748B}
+.item .chev{margin-right:auto;width:15px;height:15px;color:#C3CAD6;transform:scaleX(-1)}
+.item.red{color:#D92D20}
+.item.red .ic{color:#D92D20}
+.item.green{color:#0E7A3C}
+.item.green .ic{color:#25D366;fill:#25D366}
+.pfoot{text-align:center;font-size:10.5px;color:#A7B0C0;font-weight:700;margin-top:6px}
+
+
+html, body { background: #0B1220; }
+body { display: flex; justify-content: center; min-height: 100vh; }
+.screen { box-shadow: 0 24px 60px rgba(0, 0, 0, .45); background: #F8FAFC; }
+
+</style>
+</head>
+<body data-page="profile">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.6 16.6L21 21"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L3.5 13.5H11l-1 8.5 9.5-11.5H12l1-8.5z"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2.5v19M3.4 7.2l17.2 9.6M20.6 7.2L3.4 16.8"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9z"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3M12.1 21.7h-.1c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.9 9.9 0 01-1.5-5.3c0-5.4 4.4-9.9 9.9-9.9 2.6 0 5.1 1 7 2.9a9.8 9.8 0 012.9 7c0 5.4-4.4 9.9-9.9 9.9m8.4-18.3A11.8 11.8 0 0012.1 0C5.5 0 .2 5.3.2 11.9c0 2.1.5 4.1 1.6 5.9L0 24l6.3-1.7c1.7 1 3.7 1.4 5.7 1.4h.1c6.6 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.1-3.5-8.4z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V21a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-2.3-1.6L14.4 21 12 19.4 9.6 21l-2.3-1.6L5 21z"/><path d="M9 8h6M9 12h6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 2 .7 2.9a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.2-1.2a2 2 0 012.1-.5c.9.3 1.9.6 2.9.7a2 2 0 011.7 2z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3.2 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6.5L9.2 17.5 4 12.3"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a2.9 2.9 0 015.6 1c0 1.9-2.8 2.9-2.8 2.9"/><path d="M12 17.2h.01"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M9.5 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4.5"/><path d="M16 16.5l4.5-4.5L16 7.5"/><path d="M20.5 12H9.5"/></symbol>
+  <symbol id="i-loc2" viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2.5-7.5z"/></symbol>
+  <symbol id="i-badge" viewBox="0 0 24 24"><path d="M12 2.5l2.4 1.8 3-.1.9 2.9 2.4 1.8-1.1 2.8 1.1 2.8-2.4 1.8-.9 2.9-3-.1L12 21.5l-2.4-1.8-3 .1-.9-2.9L3.3 15l1.1-2.8L3.3 9.4l2.4-1.8.9-2.9 3 .1z"/><path d="M8.6 12.2l2.2 2.2 4.4-4.4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 9.2-8 10.5-4.6-1.3-8-5.5-8-10.5v-6z"/><path d="M8.6 12.2l2.2 2.2 4.4-4.4"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-8-4.7-8-10a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10.5c0 5.3-8 10-8 10z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.2 12S6 5.6 12 5.6 21.8 12 21.8 12 18 18.4 12 18.4 2.2 12 2.2 12z"/><circle cx="12" cy="12" r="2.9"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.6" y="10.4" width="14.8" height="10.2" rx="2.6"/><path d="M8.2 10.4V7.9a3.8 3.8 0 017.6 0v2.5"/></symbol>
+ </defs>
+</svg>
+
+<div class="screen">
+
+<header class="phead">
+  <div class="prow1">
+    <div class="ptitle">حسابي</div>
+    <div class="pbtn"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-help"/></svg></div>
+  </div>
+  <div class="pcard">
+    <div class="pava" id="pAvatar">م</div>
+    <div>
+      <b id="pName">مستخدم</b>
+      <i id="pPhone"></i>
+    </div>
+    <div class="pedit">تعديل</div>
+  </div>
+  <div class="pstats">
+    <div class="pstat"><b id="pDone">0</b><span>حجوزات خلصتها</span></div>
+    <div class="pstat"><b id="pWorkers">0</b><span>صنايعية اتعاملت معاهم</span></div>
+  </div>
+</header>
+
+<div class="pwrap">
+  <div class="group"><div class="item " id="toOrders"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-receipt"/></svg> <span>حجوزاتي</span><span class="chev"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-back"/></svg></span></div><div class="item "><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pin"/></svg> <span>العناوين المحفوظة</span><span class="chev"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-back"/></svg></span></div><div class="item "><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-card"/></svg> <span>طريقة الدفع</span><span class="chev"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-back"/></svg></span></div><div class="item "><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-star"/></svg> <span>كود الخصم</span><span class="chev"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-back"/></svg></span></div></div>
+  <div class="group"><div class="item "><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-help"/></svg> <span>المساعدة والدعم</span><span class="chev"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-back"/></svg></span></div><div class="item green"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-wa"/></svg> <span>كلمنا على واتساب</span></div><div class="item red" id="logout"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-out"/></svg> <span>تسجيل الخروج</span></div></div>
+  <div class="pfoot">المصلحتي · الإصدار <span class="num" style="margin-right:5px">1.0</span></div>
+</div>
+
+<nav class="tabbar">
+  <div class="tab" data-href="home.html"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-home"/></svg> الرئيسية</div>
+  <div class="tab" data-href="orders.html"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-receipt"/></svg> طلباتي</div>
+  <div class="tab on" data-href="profile.html"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-user"/></svg> حسابي</div>
+</nav>
+
+</div>
+<div id="notice" class="notice hidden" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99;max-width:360px"></div>
+<script src="assets/supa.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

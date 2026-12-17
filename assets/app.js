@@ -1,0 +1,529 @@
+/* El Moslehathy — web app. Plain JS, no build step, talks to the Node API. */
+(function () {
+  var CFG = window.APP_CONFIG || {};
+  var API = (CFG.API_BASE || '').replace(/\/$/, '');
+  var SESSION_KEY = 'moslehathy.session';
+
+  function getSession() {
+    try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; }
+  }
+  function setSession(s) {
+    if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+    else localStorage.removeItem(SESSION_KEY);
+  }
+  function token() { var s = getSession(); return s && s.access_token; }
+  function requireAuth() {
+    if (!token()) { location.replace('login.html'); return false; }
+    return true;
+  }
+
+  function api(path, options) {
+    options = options || {};
+    if (!API && window.SupaBackend && window.SupaBackend.configured) {
+      var stored = getSession();
+      return window.SupaBackend.handle(path, Object.assign({}, options, {
+        token: stored && stored.access_token,
+        userId: stored && stored.profile && stored.profile.id
+      }));
+    }
+    var headers = { 'Content-Type': 'application/json' };
+    if (token()) headers.Authorization = 'Bearer ' + token();
+    return fetch(API + path, {
+      method: options.method || 'GET',
+      headers: headers,
+      body: options.body ? JSON.stringify(options.body) : undefined
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+        if (!res.ok) {
+          var err = new Error((data && (data.error || data.message)) || 'حصلت مشكلة، حاول تاني');
+          err.status = res.status;
+          if (res.status === 401 && token()) { setSession(null); location.replace('login.html'); }
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  function el(sel, root) { return (root || document).querySelector(sel); }
+  function els(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function num(value) { return Number(value || 0).toLocaleString('en-US'); }
+  function money(value) { return num(value) + ' جنيه'; }
+  function notice(message, kind) {
+    var host = el('#notice');
+    if (!host) { alert(message); return; }
+    host.className = 'notice ' + (kind || '');
+    host.textContent = message;
+    host.classList.remove('hidden');
+  }
+  function clearNotice() { var host = el('#notice'); if (host) host.classList.add('hidden'); }
+  function param(name) { return new URLSearchParams(location.search).get(name); }
+  var AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  function isoDate(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function shortDate(iso) {
+    var parts = iso.split('-').map(Number);
+    var target = new Date(parts[0], parts[1] - 1, parts[2]);
+    var today = new Date();
+    var a = new Date(target.getFullYear(), target.getMonth(), target.getDate()).getTime();
+    var b = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+    var diff = Math.round((a - b) / 86400000);
+    if (diff === 0) return 'النهارده';
+    if (diff === 1) return 'بكره';
+    if (diff === -1) return 'امبارح';
+    return AR_DAYS[target.getDay()] + ' ' + target.getDate();
+  }
+  function photoFor(file) {
+    var known = { 'w1.jpg': 'assets/img/w1.jpg', 'w2.jpg': 'assets/img/w2.jpg', 'w3.jpg': 'assets/img/w3.jpg' };
+    return known[file] || 'assets/img/w1.jpg';
+  }
+  function stars(n) {
+    var count = n || 5, out = '';
+    for (var i = 0; i < count; i++) out += '<svg class="ic" style="width:12px;height:12px;fill:#F59E0B;color:#F59E0B"><use href="#i-star"/></svg>';
+    return '<div class="stars">' + out + '</div>';
+  }
+  function statusPill(status) {
+    var map = {
+      waiting: ['pend', 'في انتظار الصنايعي'],
+      on_the_way: ['road', 'في الطريق'],
+      done: ['done', 'تم'],
+      cancelled: ['pend', 'ملغي']
+    };
+    var m = map[status] || map.waiting;
+    return '<span class="pill ' + m[0] + '"><i></i>' + m[1] + '</span>';
+  }
+  function waLink(phone, text) {
+    var digits = String(phone || '').replace(/\D/g, '');
+    return 'https://wa.me/' + digits + (text ? '?text=' + encodeURIComponent(text) : '');
+  }
+  function phoneDisplay(phone) {
+    var digits = String(phone || '').replace(/\D/g, '');
+    var local = digits.indexOf('20') === 0 ? '0' + digits.slice(2) : digits;
+    if (local.length !== 11) return phone || '';
+    return local.slice(0, 4) + ' ' + local.slice(4, 7) + ' ' + local.slice(7);
+  }
+  function field(label, inputHtml) {
+    return '<label class="fld"><span>' + label + '</span>' + inputHtml + '</label>';
+  }
+
+  var pages = {};
+
+  pages['splash'] = function () {
+    setTimeout(function () { location.replace(token() ? 'home.html' : 'login.html'); }, 1200);
+  };
+
+  pages['signup'] = function () {
+    el('#formFields').innerHTML =
+      field('الاسم بالكامل', '<input id="full_name" placeholder="محمد كوره" autocomplete="name">') +
+      '<label class="fld"><span>رقم الموبايل</span><input id="phone" inputmode="tel" placeholder="01012345678"><div class="pfx">+20</div></label>' +
+      field('كلمة السر', '<input id="password" type="password" placeholder="••••••••" autocomplete="new-password">') +
+      field('تأكيد كلمة السر', '<input id="confirm" type="password" placeholder="••••••••" autocomplete="new-password">');
+
+    var agree = el('#agreeBox');
+    var agreed = true;
+    agree.addEventListener('click', function () {
+      agreed = !agreed;
+      agree.style.background = agreed ? '#F97316' : '#fff';
+      agree.style.border = agreed ? '0' : '1.5px solid #E7EDF5';
+      agree.innerHTML = agreed ? '<svg class="ic" style="width:11px;height:11px;stroke:#fff;stroke-width:3.6;fill:none"><use href="#i-check"/></svg>' : '';
+    });
+
+    el('#submit').addEventListener('click', function () {
+      clearNotice();
+      var full_name = el('#full_name').value.trim();
+      var password = el('#password').value;
+      if (full_name.length < 2) return notice('اكتب اسمك بالكامل', 'err');
+      if (password.length < 8) return notice('كلمة السر لازم 8 حروف أو أرقام على الأقل', 'err');
+      if (password !== el('#confirm').value) return notice('كلمة السر والتأكيد مش زي بعض', 'err');
+      if (!agreed) return notice('لازم توافق على الشروط والأحكام', 'err');
+
+      var btn = el('#submit');
+      btn.disabled = true;
+      btn.textContent = 'بنعمل الحساب…';
+      api('/api/auth/signup', { method: 'POST', body: { full_name: full_name, phone: el('#phone').value.trim(), password: password } })
+        .then(function (data) { setSession(data); location.replace('home.html'); })
+        .catch(function (err) {
+          btn.disabled = false;
+          btn.textContent = 'إنشاء الحساب';
+          notice(err.message, 'err');
+        });
+    });
+  };
+
+  pages['login'] = function () {
+    el('#formFields').innerHTML =
+      '<label class="fld"><span>رقم الموبايل</span><input id="phone" inputmode="tel" placeholder="01012345678"><div class="pfx">+20</div></label>' +
+      field('كلمة السر', '<input id="password" type="password" placeholder="••••••••" autocomplete="current-password">');
+
+    function submit() {
+      clearNotice();
+      var btn = el('#submit');
+      btn.disabled = true;
+      btn.textContent = 'بندخّلك…';
+      api('/api/auth/login', { method: 'POST', body: { phone: el('#phone').value.trim(), password: el('#password').value } })
+        .then(function (data) { setSession(data); location.replace('home.html'); })
+        .catch(function (err) {
+          btn.disabled = false;
+          btn.textContent = 'دخول';
+          notice(err.message, 'err');
+        });
+    }
+    el('#submit').addEventListener('click', submit);
+    el('#password').addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+  };
+
+  pages['home'] = function () {
+    if (!requireAuth()) return;
+    var session = getSession();
+    el('#greetName').textContent = (session.profile && session.profile.full_name ? session.profile.full_name.split(' ')[0] : 'بيك');
+    var state = { craft: null, workers: [], crafts: [], search: '' };
+
+    function renderCrafts() {
+      el('#cats').innerHTML = state.crafts.map(function (c, i) {
+        var on = state.craft === c.slug;
+        return '<div class="cat c' + (i + 1) + '" data-slug="' + esc(c.slug) + '" style="' + (on ? 'border-color:#F97316;background:#FFFAF5' : '') + '">' +
+          '<div class="cir"><svg class="ic" style="width:23px;height:23px;fill:none;stroke:#fff;stroke-width:1.9"><use href="#i-' + esc(c.icon || 'wrench') + '"/></svg></div>' +
+          '<b>' + esc(c.name_ar) + '</b><i>من ' + num(c.min_price_egp) + ' جنيه</i></div>';
+      }).join('');
+      els('#cats .cat').forEach(function (node) {
+        node.addEventListener('click', function () {
+          var slug = node.getAttribute('data-slug');
+          state.craft = state.craft === slug ? null : slug;
+          renderCrafts();
+          loadWorkers();
+        });
+      });
+    }
+
+    function renderWorkers() {
+      var list = state.workers.filter(function (w) {
+        if (!state.search) return true;
+        return (w.full_name || '').indexOf(state.search) > -1 || (w.craft_name || '').indexOf(state.search) > -1;
+      });
+      if (!list.length) {
+        el('#workerList').innerHTML = '<div class="empty">مفيش صنايعية هنا<br>جرّب تصنيف تاني.</div>';
+        return;
+      }
+      el('#workerList').innerHTML = list.map(function (w) {
+        return '<article class="wcard" data-id="' + esc(w.id) + '">' +
+          '<div class="wphoto"><img src="' + photoFor(w.photo_url) + '" alt=""><span class="dot"></span></div>' +
+          '<div class="winfo"><div class="wname">' + esc(w.full_name) + '</div>' +
+          '<div class="wcraft">' + esc(w.craft_name) + ' <span style="color:#C3CAD6">•</span> <span class="num">' + esc(w.distance_km) + ' كم</span></div>' +
+          '<div class="wmeta">' + stars() + ' <span class="num">' + Number(w.rating).toFixed(1) + '</span> <u>(<span class="num">' + num(w.jobs_done) + '</span> شغلانة)</u></div></div>' +
+          '<div class="wact"><div class="wprice">من <b><span class="num">' + num(w.min_price_egp) + '</span> جنيه</b></div>' +
+          '<div class="wa" data-wa="' + esc(w.whatsapp_phone || w.phone) + '"><svg class="ic" style="width:14px;height:14px;fill:#fff"><use href="#i-wa"/></svg> واتساب</div></div></article>';
+      }).join('');
+
+      els('#workerList .wcard').forEach(function (card) {
+        card.addEventListener('click', function (e) {
+          if (e.target.closest('.wa')) return;
+          location.href = 'details.html?id=' + encodeURIComponent(card.getAttribute('data-id'));
+        });
+      });
+      els('#workerList .wa').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          window.open(waLink(btn.getAttribute('data-wa'), 'السلام عليكم، محتاج صنايعي'), '_blank');
+        });
+      });
+    }
+
+    function loadWorkers() {
+      el('#workerList').innerHTML = '<div class="loading">بنجيب الصنايعية…</div>';
+      api('/api/workers' + (state.craft ? '?craft=' + encodeURIComponent(state.craft) : ''))
+        .then(function (data) { state.workers = data.workers || []; renderWorkers(); })
+        .catch(function (err) { el('#workerList').innerHTML = '<div class="empty">' + esc(err.message) + '</div>'; });
+    }
+
+    api('/api/crafts').then(function (data) { state.crafts = data.crafts || []; renderCrafts(); }).catch(function () {});
+    loadWorkers();
+    el('#searchInput').addEventListener('input', function (e) { state.search = e.target.value.trim(); renderWorkers(); });
+    el('#seeAll').addEventListener('click', function () { state.craft = null; renderCrafts(); loadWorkers(); });
+  };
+
+  pages['details'] = function () {
+    if (!requireAuth()) return;
+    var id = param('id');
+    if (!id) { location.replace('home.html'); return; }
+
+    api('/api/workers/' + encodeURIComponent(id)).then(function (data) {
+      var w = data.worker;
+      el('#workerName').textContent = w.full_name;
+      el('#workerCraft').innerHTML = esc(w.headline || w.craft_name) + ' <span style="color:#C3CAD6">•</span> ' + esc(w.area);
+      el('#rateValue').textContent = Number(w.rating).toFixed(1);
+      el('#rateCount').textContent = '(' + num((data.reviews || []).length) + ' تقييم)';
+      el('#statJobs').textContent = num(w.jobs_done);
+      el('#statYears').innerHTML = '<span class="num">' + num(w.years_experience) + '</span> سنين';
+      el('#statYearsLabel').textContent = 'خبرة في ' + w.craft_name;
+      el('#statResponse').innerHTML = '<span class="num">' + num(w.response_minutes || 0) + '</span> دقايق';
+      if (!w.is_available) el('#availPill').classList.add('hidden');
+
+      var services = data.services || [];
+      var selected = services[0] ? services[0].id : null;
+      el('#priceList').innerHTML = services.map(function (s, i) {
+        return '<div class="prow" data-id="' + esc(s.id) + '" style="cursor:pointer' + (i === 0 ? ';background:#FFFAF5' : '') + '">' +
+          '<span>' + esc(s.title_ar) + '</span><b><span class="num">' + num(s.price_egp) + '</span> جنيه</b></div>';
+      }).join('') || '<div class="prow"><span>لسه مفيش أسعار</span></div>';
+
+      els('#priceList .prow').forEach(function (row) {
+        row.addEventListener('click', function () {
+          els('#priceList .prow').forEach(function (r) { r.style.background = '#fff'; });
+          row.style.background = '#FFFAF5';
+          selected = row.getAttribute('data-id');
+        });
+      });
+
+      var reviews = data.reviews || [];
+      el('#reviewList').innerHTML = reviews.slice(0, 2).map(function (r) {
+        var who = (r.customer && r.customer.full_name) || 'عميل';
+        return '<div class="review"><div class="rhead"><div class="rav">' + esc(who.slice(0, 1)) + '</div>' +
+          '<div class="rname"><b>' + esc(who) + '</b><i>من ' + esc(String(r.created_at || '').slice(0, 10)) + '</i></div>' +
+          stars(r.rating) + '</div>' + (r.comment ? '<p>' + esc(r.comment) + '</p>' : '') + '</div>';
+      }).join('') || '<div class="empty">لسه مفيش تقييمات</div>';
+
+      el('#bookBtn').addEventListener('click', function () {
+        location.href = 'booking.html?id=' + encodeURIComponent(id) + (selected ? '&service=' + encodeURIComponent(selected) : '');
+      });
+      el('#waBtn').addEventListener('click', function () {
+        window.open(waLink(w.whatsapp_phone || w.phone, 'السلام عليكم، عايز أحجز خدمة'), '_blank');
+      });
+    }).catch(function (err) { notice(err.message, 'err'); });
+  };
+
+  pages['booking'] = function () {
+    if (!requireAuth()) return;
+    var workerId = param('id');
+    var serviceId = param('service');
+    if (!workerId) { location.replace('home.html'); return; }
+
+    var state = { fee: 20, service: null, date: isoDate(new Date()), slot: '2 م', payment: 'vodafone_cash' };
+    var session = getSession();
+
+    el('#fields').innerHTML =
+      field('الاسم بالكامل', '<input id="f_name" value="' + esc((session.profile && session.profile.full_name) || '') + '">') +
+      field('رقم الموبايل', '<input id="f_phone" inputmode="tel" value="' + esc(phoneDisplay(session.profile && session.profile.phone)) + '">') +
+      '<label class="fld"><span>العنوان</span><input id="f_address" placeholder="6 أكتوبر، الحي الثاني، شارع النخيل، عمارة 12"><div class="pinb"><svg class="ic" style="width:15px;height:15px;stroke:#0F172A;fill:none;stroke-width:1.9"><use href="#i-pin"/></svg></div></label>' +
+      '<label class="fld ta"><span>وصف المشكلة</span><textarea id="f_desc" placeholder="الحوض بينقط من تحت والمياه بتتجمع على الأرضية."></textarea></label>';
+
+    var dates = [0, 1, 2].map(function (offset) {
+      var d = new Date(); d.setDate(d.getDate() + offset); return isoDate(d);
+    });
+    el('#dateChips').innerHTML = dates.map(function (d, i) {
+      return '<div class="chip' + (i === 0 ? ' on' : '') + '" data-date="' + d + '">' + shortDate(d) + '</div>';
+    }).join('');
+    els('#dateChips .chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        els('#dateChips .chip').forEach(function (c) { c.classList.remove('on'); });
+        chip.classList.add('on');
+        state.date = chip.getAttribute('data-date');
+      });
+    });
+
+    var slots = ['10 ص', '12 م', '2 م', '4 م', '6 م'];
+    el('#timeChips').innerHTML = slots.map(function (s) {
+      return '<div class="chip' + (s === state.slot ? ' on' : '') + '" data-slot="' + s + '"><span class="num">' + s + '</span></div>';
+    }).join('');
+    els('#timeChips .chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        els('#timeChips .chip').forEach(function (c) { c.classList.remove('on'); });
+        chip.classList.add('on');
+        state.slot = chip.getAttribute('data-slot');
+      });
+    });
+
+    els('#payRow .pay').forEach(function (pay) {
+      pay.addEventListener('click', function () {
+        els('#payRow .pay').forEach(function (p) { p.classList.remove('on'); });
+        pay.classList.add('on');
+        state.payment = pay.getAttribute('data-method');
+      });
+    });
+
+    function renderSummary() {
+      el('#sumService').textContent = money(state.service ? state.service.price_egp : 0);
+      el('#sumFee').textContent = money(state.fee);
+      el('#sumTotal').textContent = money((state.service ? state.service.price_egp : 0) + state.fee);
+      el('#feeMini').textContent = money(state.fee);
+    }
+
+    Promise.all([api('/api/workers/' + encodeURIComponent(workerId)), api('/api/config')]).then(function (results) {
+      var data = results[0];
+      state.fee = (results[1] && results[1].booking_fee_egp) || 20;
+      var services = data.services || [];
+      state.service = services.filter(function (s) { return s.id === serviceId; })[0] || services[0] || null;
+      el('#miniPhoto').src = photoFor(data.worker.photo_url);
+      el('#miniName').textContent = data.worker.full_name;
+      el('#miniCraft').innerHTML = esc(data.worker.craft_name) + ' ' + stars() + ' <span class="num">' + Number(data.worker.rating).toFixed(1) + '</span>';
+      renderSummary();
+      api('/api/me').then(function (me) {
+        if (me && me.address && !el('#f_address').value) el('#f_address').value = me.address;
+      }).catch(function () {});
+    }).catch(function (err) { notice(err.message, 'err'); });
+
+    el('#confirmBtn').addEventListener('click', function () {
+      clearNotice();
+      var address = el('#f_address').value.trim();
+      if (address.length < 5) return notice('اكتب العنوان بالتفصيل', 'err');
+      var btn = el('#confirmBtn');
+      btn.disabled = true;
+      btn.textContent = 'بنأكد الحجز…';
+      api('/api/bookings', {
+        method: 'POST',
+        body: {
+          worker_id: workerId,
+          service_id: state.service ? state.service.id : null,
+          address_text: address,
+          description: el('#f_desc').value.trim(),
+          scheduled_date: state.date,
+          scheduled_slot: state.slot,
+          payment_method: state.payment,
+          service_price_egp: state.service ? state.service.price_egp : 0
+        }
+      }).then(function () { location.href = 'orders.html?booked=1'; })
+        .catch(function (err) {
+          btn.disabled = false;
+          btn.textContent = 'تأكيد الحجز';
+          notice(err.message, 'err');
+        });
+    });
+  };
+
+  pages['orders'] = function () {
+    if (!requireAuth()) return;
+    if (param('booked')) notice('تم الحجز، الصنايعي هيوصلك في الميعاد اللي اختارتوه.', 'ok');
+    var all = [];
+    var filter = 'all';
+
+    function render() {
+      var list = all.filter(function (b) {
+        if (filter === 'active') return b.status === 'waiting' || b.status === 'on_the_way';
+        if (filter === 'done') return b.status === 'done';
+        return true;
+      });
+      var active = all.filter(function (b) { return b.status === 'waiting' || b.status === 'on_the_way'; }).length;
+      var done = all.filter(function (b) { return b.status === 'done'; }).length;
+      el('#orderSub').textContent = num(all.length) + ' طلبات · ' + active + ' جاري';
+      el('#fAll').textContent = 'الكل (' + all.length + ')';
+      el('#fActive').textContent = 'الجاري (' + active + ')';
+      el('#fDone').textContent = 'تم (' + done + ')';
+
+      if (!list.length) {
+        el('#orderList').innerHTML = '<div class="empty">مفيش طلبات هنا<br>اختار صنايعي من الرئيسية واحجز أول خدمة.</div>';
+        return;
+      }
+      el('#orderList').innerHTML = list.map(function (b) {
+        var w = b.worker || {};
+        var svc = b.service || {};
+        var actions = '';
+        if (b.status === 'waiting') {
+          actions = '<button class="abtn agreen" data-wa="' + esc(w.whatsapp_phone) + '"><svg class="ic" style="width:14px;height:14px;fill:#fff"><use href="#i-wa"/></svg> واتساب</button>' +
+            '<button class="abtn aghost" data-cancel="' + esc(b.id) + '"><svg class="ic" style="width:14px;height:14px;stroke:#0F172A;fill:none;stroke-width:1.9"><use href="#i-x"/></svg> إلغاء الطلب</button>';
+        } else if (b.status === 'on_the_way') {
+          actions = '<button class="abtn anavy" data-tel="' + esc(w.whatsapp_phone) + '"><svg class="ic" style="width:14px;height:14px;stroke:#fff;fill:none;stroke-width:1.9"><use href="#i-phone"/></svg> اتصل بيه</button>' +
+            '<button class="abtn aghost" data-wa="' + esc(w.whatsapp_phone) + '"><svg class="ic" style="width:14px;height:14px;fill:#0F172A"><use href="#i-wa"/></svg> واتساب</button>';
+        } else if (b.status === 'done') {
+          actions = '<button class="abtn aorange" data-review="' + esc(b.id) + '" data-worker="' + esc(b.worker_id) + '"><svg class="ic" style="width:14px;height:14px;fill:#fff"><use href="#i-star"/></svg> قيّم الخدمة</button>' +
+            '<button class="abtn aghost" data-again="' + esc(b.worker_id) + '"><svg class="ic" style="width:14px;height:14px;stroke:#0F172A;fill:none;stroke-width:1.9"><use href="#i-receipt"/></svg> احجز تاني</button>';
+        } else {
+          actions = '<button class="abtn aghost" data-again="' + esc(b.worker_id) + '">احجز تاني</button>';
+        }
+        return '<article class="ocard"><div class="ohead2"><img class="oava" src="' + photoFor(w.photo_url) + '" alt="">' +
+          '<div class="owho"><b>' + esc(w.full_name || 'صنايعي') + '</b><i>' + esc(w.craft_name || '') + '</i></div>' + statusPill(b.status) + '</div>' +
+          '<div class="oserv"><span>' + esc(svc.title_ar || 'خدمة') + '</span><b><span class="num">' + num(b.service_price_egp) + '</span> جنيه</b></div>' +
+          '<div class="ometa"><div><svg class="ic" style="width:12px;height:12px;stroke:#94A3B8;fill:none;stroke-width:1.9"><use href="#i-clock"/></svg> ' +
+          shortDate(b.scheduled_date) + '، ' + esc(b.scheduled_slot) + '</div>' +
+          '<div><svg class="ic" style="width:12px;height:12px;stroke:#94A3B8;fill:none;stroke-width:1.9"><use href="#i-pin"/></svg> ' + esc(b.address_text) + '</div></div>' +
+          '<div class="oact">' + actions + '</div></article>';
+      }).join('');
+
+      els('#orderList [data-wa]').forEach(function (btn) {
+        btn.addEventListener('click', function () { window.open(waLink(btn.getAttribute('data-wa'), 'السلام عليكم، بخصوص الطلب'), '_blank'); });
+      });
+      els('#orderList [data-tel]').forEach(function (btn) {
+        btn.addEventListener('click', function () { location.href = 'tel:' + btn.getAttribute('data-tel'); });
+      });
+      els('#orderList [data-again]').forEach(function (btn) {
+        btn.addEventListener('click', function () { location.href = 'details.html?id=' + encodeURIComponent(btn.getAttribute('data-again')); });
+      });
+      els('#orderList [data-cancel]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (!confirm('متأكد إنك عايز تلغي الطلب؟')) return;
+          api('/api/bookings/' + btn.getAttribute('data-cancel') + '/status', { method: 'PATCH', body: { status: 'cancelled' } })
+            .then(load)
+            .catch(function (err) { notice(err.message, 'err'); });
+        });
+      });
+      els('#orderList [data-review]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var rating = Number(prompt('قيّم الخدمة من 1 لـ 5', '5'));
+          if (!rating || rating < 1 || rating > 5) return;
+          var comment = prompt('اكتب رأيك (اختياري)') || '';
+          api('/api/reviews', { method: 'POST', body: { booking_id: btn.getAttribute('data-review'), rating: rating, comment: comment, worker_id: btn.getAttribute('data-worker') } })
+            .then(function () { notice('شكراً، تقييمك اتسجل.', 'ok'); })
+            .catch(function (err) { notice(err.message, 'err'); });
+        });
+      });
+    }
+
+    function load() {
+      el('#orderList').innerHTML = '<div class="loading">بنجيب طلباتك…</div>';
+      api('/api/bookings')
+        .then(function (data) { all = data.bookings || []; render(); })
+        .catch(function (err) { el('#orderList').innerHTML = '<div class="empty">' + esc(err.message) + '</div>'; });
+    }
+
+    [['#fAll', 'all'], ['#fActive', 'active'], ['#fDone', 'done']].forEach(function (pair) {
+      el(pair[0]).addEventListener('click', function () {
+        filter = pair[1];
+        ['#fAll', '#fActive', '#fDone'].forEach(function (id) { el(id).classList.remove('on'); });
+        el(pair[0]).classList.add('on');
+        render();
+      });
+    });
+
+    load();
+  };
+
+  pages['profile'] = function () {
+    if (!requireAuth()) return;
+    var session = getSession();
+    var p = session.profile || {};
+    el('#pName').textContent = p.full_name || 'مستخدم';
+    el('#pPhone').textContent = phoneDisplay(p.phone);
+    el('#pAvatar').textContent = (p.full_name || 'م').trim().slice(0, 1);
+
+    api('/api/bookings').then(function (data) {
+      var list = data.bookings || [];
+      el('#pDone').textContent = num(list.filter(function (b) { return b.status === 'done'; }).length);
+      var workers = {};
+      list.forEach(function (b) { workers[b.worker_id] = true; });
+      el('#pWorkers').textContent = num(Object.keys(workers).length);
+    }).catch(function () {});
+
+    el('#logout').addEventListener('click', function () {
+      if (!confirm('تسجيل الخروج؟')) return;
+      setSession(null);
+      location.replace('login.html');
+    });
+    el('#toOrders').addEventListener('click', function () { location.href = 'orders.html'; });
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var page = document.body.getAttribute('data-page');
+    if (pages[page]) pages[page]();
+    els('.tab').forEach(function (tab) {
+      var href = tab.getAttribute('data-href');
+      if (href) tab.addEventListener('click', function () { location.href = href; });
+    });
+  });
+
+  window.Moslehathy = { api: api, getSession: getSession, setSession: setSession };
+})();
