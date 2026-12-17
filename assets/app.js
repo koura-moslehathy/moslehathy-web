@@ -176,6 +176,8 @@
       var full_name = el('#full_name').value.trim();
       var password = el('#password').value;
       if (full_name.length < 2) return notice('اكتب اسمك بالكامل', 'err');
+      var phoneLocal = String(el('#phone').value || '').replace(/\D/g, '');
+      if (phoneLocal.length !== 11 || phoneLocal.charAt(0) !== '0') return notice('رقم الموبايل لازم 11 رقم ويبدأ بـ 0', 'err');
       if (password.length < 8) return notice('كلمة السر لازم 8 حروف أو أرقام على الأقل', 'err');
       if (password !== el('#confirm').value) return notice('كلمة السر والتأكيد مش زي بعض', 'err');
       if (!agreed) return notice('لازم توافق على الشروط والأحكام', 'err');
@@ -183,7 +185,7 @@
       var btn = el('#submit');
       btn.disabled = true;
       btn.textContent = 'بنعمل الحساب…';
-      api('/api/auth/signup', { method: 'POST', body: { full_name: full_name, phone: el('#phone').value.trim(), password: password } })
+      api('/api/auth/signup', { method: 'POST', body: { full_name: full_name, phone: phoneLocal, password: password } })
         .then(function (data) { setSession(data); location.replace('home.html'); })
         .catch(function (err) {
           btn.disabled = false;
