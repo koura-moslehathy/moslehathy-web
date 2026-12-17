@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>المصلحتي — بيانات الصنايعي</title>
-<link rel="stylesheet" href="assets/fonts.css?v=1797468122">
-<link rel="stylesheet" href="assets/app.css?v=1797468122">
+<link rel="stylesheet" href="assets/fonts.css?v=1797469901">
+<link rel="stylesheet" href="assets/app.css?v=1797469901">
 <style>
 
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{background:#F8FAFC}
 body{font-family:'Cairo',sans-serif;direction:rtl;-webkit-font-smoothing:antialiased;
   text-rendering:geometricPrecision;font-feature-settings:'kern' 1;}
-.screen{position:relative;width:390px;height:844px;overflow:hidden;background:#F8FAFC;
+.screen{position:relative;width:390px;height:844px;overflow:hidden;display:flex;flex-direction:column;background:#F8FAFC;
   font-family:'Cairo',sans-serif;color:#0F172A;font-weight:500;}
 .ic{display:block;flex:0 0 auto;width:18px;height:18px}
-.cta{flex:1;height:58px;border-radius:16px;background:#F97316;color:#fff;font-family:'Cairo',sans-serif;
+.cta{flex:1;height:58px;border-radius:16px;background:#C2410C;color:#fff;font-family:'Cairo',sans-serif;
   font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:6px;
   box-shadow:0 8px 18px rgba(249,115,22,.35);border:0}
 img{display:block}
@@ -23,13 +23,14 @@ img{display:block}
 .tabbar{position:absolute;bottom:0;right:0;left:0;height:76px;background:#fff;
   border-top:1px solid #E7EDF5;display:flex;align-items:center;padding:0 12px 6px;
   box-shadow:0 -6px 20px rgba(15,23,42,.05)}
-.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#93A0B4;font-size:10.5px;font-weight:700}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#5A6678;font-size:10.5px;font-weight:700}
 .tab .ic{width:21px;height:21px}
-.tab.on{color:#F97316}
+.tab.on{color:#C2410C}
 .tab.on .ic{stroke-width:2.2}
 
 
-.hero{position:relative;height:212px;overflow:hidden;background:#0F172A}
+.dscroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.hero{position:relative;flex:0 0 212px;height:212px;overflow:hidden;background:#0F172A}
 .hero img{width:390px;height:212px;object-fit:cover;object-position:50% 10%}
 .hero .fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.55) 0%,rgba(15,23,42,0) 34%,rgba(15,23,42,0) 70%,rgba(15,23,42,.35) 100%)}
 .heroTop{position:absolute;top:14px;right:16px;left:16px;display:flex;justify-content:space-between}
@@ -39,46 +40,51 @@ img{display:block}
 .avail{position:absolute;left:16px;bottom:40px;display:flex;align-items:center;gap:6px;background:#fff;
   padding:7px 11px;border-radius:11px;font-size:11.5px;font-weight:800;color:#0F172A;box-shadow:0 6px 16px rgba(15,23,42,.16)}
 .avail i{width:8px;height:8px;border-radius:50%;background:#25D366;display:block}
-.sheet{position:relative;margin-top:-26px;background:#F8FAFC;border-radius:26px 26px 0 0;padding:14px 16px 0;
+.sheet{position:relative;margin-top:-26px;background:#F8FAFC;border-radius:26px 26px 0 0;padding:14px 16px 20px;
   min-height:600px;box-shadow:0 -8px 24px rgba(15,23,42,.10)}
 .namerow{display:flex;align-items:center;gap:7px}
 .namerow h1{font-size:22px;font-weight:900;letter-spacing:-.4px;line-height:1.25}
-.namerow .ic{width:19px;height:19px;color:#F97316;fill:#FFF1E6}
-.craft{font-size:12.5px;color:#68748A;font-weight:600;margin-top:2px}
+.namerow .ic{width:19px;height:19px;color:#C2410C;fill:#FFF1E6}
+.craft{font-size:12.5px;color:#556274;font-weight:600;margin-top:2px}
 .raterow{display:flex;align-items:center;gap:6px;margin-top:9px}
 .stars{display:flex;gap:1.5px}
 .stars .ic{width:13px;height:13px;fill:#F59E0B;color:#F59E0B}
 .raterow b{font-size:14px;font-weight:800}
-.raterow u{text-decoration:none;font-size:12px;color:#8A94A6;font-weight:600}
+.raterow u{text-decoration:none;font-size:12px;color:#5C6878;font-weight:600}
 .stats{display:flex;margin-top:11px;background:#fff;border:1px solid #E7EDF5;border-radius:16px;padding:9px 4px;
   box-shadow:0 4px 12px rgba(15,23,42,.04)}
 .stat{flex:1;text-align:center;border-left:1px solid #EDF1F7}
 .stat:last-child{border-left:0}
 .stat b{display:block;font-size:15px;font-weight:900;color:#0F172A}
-.stat span{display:block;font-size:11px;color:#8A94A6;font-weight:600;margin-top:1px}
+.stat span{display:block;font-size:11px;color:#5C6878;font-weight:600;margin-top:1px}
 .sec{display:flex;align-items:center;justify-content:space-between;margin:12px 0 7px;font-size:15.5px;font-weight:800}
-.sec .link{font-size:11.5px;font-weight:700;color:#F97316}
+.sec .link{font-size:11.5px;font-weight:700;color:#C2410C;background:none;border:0;padding:0;font-family:'Cairo',sans-serif}
+.iconbtn.on .ic{fill:#C2410C;color:#C2410C}
 .plist{background:#fff;border:1px solid #E7EDF5;border-radius:16px;overflow:hidden}
 .prow{display:flex;align-items:center;justify-content:space-between;padding:9.5px 13px;border-bottom:1px solid #F0F3F8}
 .prow:last-child{border-bottom:0}
 .prow span{font-size:13px;font-weight:700;color:#0F172A}
-.prow b{font-size:13.5px;font-weight:800;color:#F97316}
-.prow b i{font-style:normal;font-size:10.5px;color:#8A94A6;font-weight:600}
+.prow b{font-size:13.5px;font-weight:800;color:#C2410C}
+.prow b i{font-style:normal;font-size:10.5px;color:#5C6878;font-weight:600}
 .review{background:#fff;border:1px solid #E7EDF5;border-radius:16px;padding:11px 13px}
 .rhead{display:flex;align-items:center;gap:9px}
 .rav{width:32px;height:32px;border-radius:50%;background:#E9EEF7;color:#0F172A;display:grid;place-items:center;
   font-size:14px;font-weight:900;flex:0 0 32px}
 .rname{flex:1}
 .rname b{display:block;font-size:12.5px;font-weight:800}
-.rname i{font-style:normal;font-size:10.5px;color:#8A94A6;font-weight:600}
+.rname i{font-style:normal;font-size:10.5px;color:#5C6878;font-weight:600}
 .review p{font-size:11.5px;line-height:1.55;color:#4A5567;font-weight:600;margin-top:8px}
-.bottombar{position:absolute;bottom:0;right:0;left:0;height:88px;background:#fff;border-top:1px solid #E7EDF5;
-  padding:15px 16px;display:flex;gap:10px;box-shadow:0 -8px 22px rgba(15,23,42,.08)}
-.cta{flex:1;height:58px;border-radius:16px;background:#F97316;color:#fff;font-family:'Cairo',sans-serif;
+.bottombar{position:relative;flex:0 0 112px;height:112px;background:#fff;border-top:1px solid #E7EDF5;
+  padding:12px 16px 14px;display:flex;align-items:flex-start;gap:10px;box-shadow:0 -8px 22px rgba(15,23,42,.08)}
+.bookcol{flex:1;display:flex;flex-direction:column;gap:7px}
+.bookcol .cta{height:52px;flex:0 0 52px}
+.feenote{font-size:11px;color:#556274;font-weight:700;text-align:center;line-height:1.25}
+.wa2{height:52px !important}
+.cta{flex:1;height:58px;border-radius:16px;background:#C2410C;color:#fff;font-family:'Cairo',sans-serif;
   font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:6px;
   box-shadow:0 8px 18px rgba(249,115,22,.35);border:0}
 .cta em{font-style:normal;font-weight:800;font-size:13px;opacity:.95}
-.wa2{width:92px;height:58px;border-radius:16px;background:#25D366;color:#fff;display:flex;flex-direction:row;
+.wa2{width:92px;height:58px;border-radius:16px;background:#0B6E4F;color:#fff;display:flex;flex-direction:row;
   align-items:center;justify-content:center;gap:5px;font-size:12.5px;font-weight:800;flex:0 0 92px}
 .wa2 .ic{width:18px;height:18px;fill:#fff}
 
@@ -125,12 +131,13 @@ body { display: flex; justify-content: center; min-height: 100vh; }
 
 <div class="screen">
 
+<div class="dscroll">
 <div class="hero">
   <img src="assets/img/hero1.jpg" alt="">
   <div class="fade"></div>
   <div class="heroTop">
-    <div class="iconbtn"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-back"/></svg></div>
-    <div class="iconbtn"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-heart"/></svg></div>
+    <button class="iconbtn" id="backBtn" type="button" aria-label="رجوع"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-back"/></svg></button>
+    <button class="iconbtn" id="favBtn" type="button" aria-label="أضف للمفضلة" aria-pressed="false"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-heart"/></svg></button>
   </div>
   <div class="avail" id="availPill"><i></i> متاح دلوقتي</div>
 </div>
@@ -149,19 +156,23 @@ body { display: flex; justify-content: center; min-height: 100vh; }
   <div class="sec">قايمة الأسعار</div>
   <div class="plist" id="priceList"></div>
 
-  <div class="sec">آراء العملاء <span class="link">شوف الكل (<span class="num" id="reviewCount">0</span>)</span></div>
+  <div class="sec">آراء العملاء <button class="link hidden" id="reviewToggle" type="button">شوف الكل (<span class="num" id="reviewCount">0</span>)</button></div>
   <div id="reviewList"></div>
+</div>
 </div>
 
 <div class="bottombar">
-  <button class="cta" id="bookBtn">احجز دلوقتي <em>- <span class="num">20</span> جنيه</em></button>
-  <div class="wa2" id="waBtn"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-wa"/></svg> واتساب</div>
+  <div class="bookcol">
+    <button class="cta" id="bookBtn" type="button">احجز دلوقتي</button>
+    <div class="feenote">رسوم الحجز <span class="num" id="feeNote">20</span> جنيه، غير سعر الخدمة</div>
+  </div>
+  <div class="wa2" id="waBtn" role="button" tabindex="0"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-wa"/></svg> واتساب</div>
 </div>
 
 </div>
 <div id="notice" class="notice hidden" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99;max-width:360px"></div>
-<script src="assets/config.js?v=1797468122"></script>
-<script src="assets/supa.js?v=1797468122"></script>
-<script src="assets/app.js?v=1797468122"></script>
+<script src="assets/config.js?v=1797469901"></script>
+<script src="assets/supa.js?v=1797469901"></script>
+<script src="assets/app.js?v=1797469901"></script>
 </body>
 </html>
