@@ -172,6 +172,21 @@
         body: { status: body.status }
       }).then(function (rows) { return { booking: rows && rows[0] }; });
     }
+    if (path === '/api/addresses' && (!options.method || options.method === 'GET')) {
+      return request('/rest/v1/addresses?select=id,line,area,is_default&profile_id=eq.' + options.userId + '&order=is_default.desc', { token: token })
+        .then(function (rows) { return { addresses: rows || [] }; });
+    }
+    if (path === '/api/addresses' && options.method === 'POST') {
+      return request('/rest/v1/addresses', {
+        method: 'POST', token: token, headers: { Prefer: 'return=representation' },
+        body: { profile_id: options.userId, line: body.line, area: body.area || null, is_default: !!body.is_default }
+      }).then(function (rows) { return { address: (rows && rows[0]) || null }; });
+    }
+    if (path.indexOf('/api/addresses/') === 0 && options.method === 'DELETE') {
+      var addrId = path.slice('/api/addresses/'.length);
+      return request('/rest/v1/addresses?id=eq.' + encodeURIComponent(addrId), { method: 'DELETE', token: token })
+        .then(function () { return { ok: true }; });
+    }
     if (path === '/api/reviews') {
       return request('/rest/v1/reviews', {
         method: 'POST',
