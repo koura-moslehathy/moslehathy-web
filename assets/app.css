@@ -1,16 +1,36 @@
 /* Shared bits on top of each screen's design CSS. */
+
+/* Taps press controls instead of starting a text selection.
+   UI text is not selectable; inputs, textareas and anything marked .selectable
+   (phone numbers, addresses, amounts the user may need to copy) still are. */
+html, body {
+  -webkit-user-select: none; -moz-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+input, textarea, select, [contenteditable="true"],
+.selectable, .selectable * {
+  -webkit-user-select: text; -moz-user-select: text; user-select: text;
+  -webkit-touch-callout: default;
+}
+button, .chip, .pay, .tab, .item, .wcard, .cat, .ocard, .prow, .fchip, .abtn {
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .fld input, .fld select, .fld textarea {
   border: 0; background: transparent; width: 100%; padding: 0; outline: none;
   font-family: 'Cairo', sans-serif; font-size: 14.5px; font-weight: 700; color: #0F172A;
   direction: rtl; text-align: right;
 }
 .fld textarea { min-height: 42px; resize: none; font-weight: 600; font-size: 13px; line-height: 1.6; color: #3D4759; }
-.fld input::placeholder, .fld textarea::placeholder { color: #C3CAD6; font-weight: 600; }
+.fld input::placeholder, .fld textarea::placeholder { color: #7A8598; font-weight: 600; }
+/* phone numbers are latin digits: keep them in reading order inside the RTL form */
+.fld input[inputmode="tel"], .fld input[type="tel"] { direction: ltr; text-align: right; unicode-bidi: plaintext; }
 .fld:focus-within { border-color: #F97316; background: #FFFAF5; box-shadow: 0 0 0 3px rgba(249,115,22,.10); }
 button { font-family: 'Cairo', sans-serif; cursor: pointer; }
 button:disabled { opacity: .55; cursor: default; }
 .chip, .pay, .wcard, .cat, .ocard, .item, .tab, .abtn { cursor: pointer; }
-.chip, .pay { user-select: none; }
 .hidden { display: none !important; }
 .notice {
   margin: 12px 16px 0; padding: 10px 12px; border-radius: 12px; font-size: 12px; font-weight: 700;
@@ -18,9 +38,28 @@ button:disabled { opacity: .55; cursor: default; }
 }
 .notice.err { background: #FDE8E7; color: #B42318; }
 .notice.ok { background: #E6F9EC; color: #0E7A3C; }
-.loading { text-align: center; padding: 26px 0; color: #8A94A6; font-size: 12.5px; font-weight: 700; }
-.empty { text-align: center; padding: 34px 24px; color: #8A94A6; font-size: 13px; font-weight: 600; line-height: 1.8; }
+.loading { text-align: center; padding: 26px 0; color: #5C6878; font-size: 12.5px; font-weight: 700; }
+.empty { text-align: center; padding: 34px 24px; color: #5C6878; font-size: 13px; font-weight: 600; line-height: 1.8; }
 a.plain { text-decoration: none; color: inherit; }
 .stars { display: flex; flex-direction: row-reverse; align-items: center; gap: 1.5px; }
 .stars .ic { width: 12px; height: 12px; fill: #F59E0B; color: #F59E0B; }
 .wmeta .num, .wmeta u { white-space: nowrap; }
+
+/* Bottom sheet used by حسابي rows and the booking confirmation. */
+.psheet { position: absolute; inset: 0; z-index: 70; display: none; }
+.psheet.open { display: block; }
+.psheet .scrim { position: absolute; inset: 0; background: rgba(15,23,42,.45); }
+.psheet .card {
+  position: absolute; left: 0; right: 0; bottom: 0; background: #fff;
+  border-radius: 22px 22px 0 0; padding: 18px 16px 22px; max-height: 82%;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; box-shadow: 0 -10px 30px rgba(15,23,42,.22);
+}
+.psheet h3 { font-size: 16px; font-weight: 900; margin-bottom: 10px; }
+.psheet p { font-size: 12.5px; color: #3D4759; font-weight: 600; line-height: 1.8; margin-bottom: 8px; }
+.psheet .close {
+  position: absolute; top: 12px; left: 12px; width: 30px; height: 30px; border-radius: 50%;
+  background: #F1F5F9; border: 0; font-size: 13px; font-weight: 900; color: #0F172A;
+}
+.psheet .kv { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #EDF1F7; font-size: 12.5px; color: #556274; font-weight: 700; }
+.psheet .kv:last-child { border-bottom: 0; }
+.psheet .kv b { color: #0F172A; font-weight: 800; }
