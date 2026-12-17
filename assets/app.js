@@ -423,6 +423,57 @@
     }
   };
 
+  pages['addresses'] = function () {
+    if (!requireAuth()) return;
+    var picked = null;
+    function render(list) {
+      var box = el('#addrList');
+      if (!list.length) {
+        box.innerHTML = '<div class="empty">مفيش عناوين محفوظة لسه<br>ضيف أول عنوان من تحت.</div>';
+        return;
+      }
+      box.innerHTML = list.map(function (a) {
+        return '<div class="ocard" style="padding:13px 14px;display:flex;align-items:flex-start;gap:10px;margin-bottom:9px">' +
+          '<div style="flex:1"><div style="font-size:13px;font-weight:800;color:#0F172A;line-height:1.7">' + esc(a.line) + '</div>' +
+          '<div style="font-size:11.5px;color:#5C6878;font-weight:700;margin-top:2px">' + esc(a.area || '') + '</div></div>' +
+          '<button type="button" data-del="' + esc(a.id) + '" style="border:0;background:#FEF2F2;color:#B91C1C;border-radius:10px;padding:7px 10px;font-family:Cairo,sans-serif;font-weight:800;font-size:11.5px">حذف</button></div>';
+      }).join('');
+      els('#addrList [data-del]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          api('/api/addresses/' + encodeURIComponent(b.getAttribute('data-del')), { method: 'DELETE' })
+            .then(load).catch(function (e) { notice(e.message, 'err'); });
+        });
+      });
+    }
+    function load() {
+      api('/api/addresses').then(function (d) { render(d.addresses || []); })
+        .catch(function (e) { el('#addrList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+    }
+    el('#aArea').addEventListener('click', function () {
+      openAreaPicker(function (loc) {
+        picked = loc;
+        var txt = loc.city || govName(loc.gov);
+        el('#aAreaText').textContent = txt;
+        el('#aAreaText').style.color = '#0F172A';
+      });
+    });
+    el('#aSave').addEventListener('click', function () {
+      var line = el('#aLine').value.trim();
+      if (line.length < 6) return notice('اكتب العنوان بالتفصيل', 'err');
+      api('/api/addresses', { method: 'POST', body: { line: line, area: picked ? (picked.city || govName(picked.gov)) : null } })
+        .then(function () {
+          el('#aLine').value = '';
+          picked = null;
+          el('#aAreaText').textContent = 'المنطقة';
+          el('#aAreaText').style.color = '#5C6878';
+          notice('العنوان اتحفظ', 'ok');
+          load();
+        })
+        .catch(function (e) { notice(e.message, 'err'); });
+    });
+    load();
+  };
+
   pages['details'] = function () {
     if (!requireAuth()) return;
     var id = param('id');
@@ -752,7 +803,8 @@
 
     el('#toOrders').addEventListener('click', function () { location.href = 'orders.html'; });
 
-    el('#toAddresses').addEventListener('click', function () {
+    el('#toAddresses').addEventListener('click', function () { location.href = 'addresses.html'; });
+    el('#toAddressesX') && el('#toAddressesX').addEventListener('click', function () {
       openSheet('عناويني',
         (savedAddress
           ? '<div class="kv"><span>العنوان المحفوظ</span><b class="selectable">' + esc(savedAddress) + '</b></div>'
