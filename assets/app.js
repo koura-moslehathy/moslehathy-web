@@ -47,6 +47,16 @@
     });
   }
 
+  // Craft rows carry icon names that do not always match the icon set the pages ship
+  // (the seed says tool/zap/wind, the sprite has wrench/bolt/snow). Map them, and fall
+  // back to the wrench when a name has no icon at all, so a tile is never blank.
+  var CRAFT_ICONS = { tool: 'wrench', zap: 'bolt', wind: 'snow', plumbing: 'wrench', electric: 'bolt', cooling: 'snow' };
+  function craftIcon(name) {
+    var id = CRAFT_ICONS[name] || name || 'wrench';
+    if (!document.getElementById('i-' + id)) id = 'wrench';
+    return id;
+  }
+
   function el(sel, root) { return (root || document).querySelector(sel); }
   function els(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function esc(value) {
@@ -190,7 +200,7 @@
       el('#cats').innerHTML = state.crafts.map(function (c, i) {
         var on = state.craft === c.slug;
         return '<div class="cat c' + (i + 1) + '" data-slug="' + esc(c.slug) + '" style="' + (on ? 'border-color:#F97316;background:#FFFAF5' : '') + '">' +
-          '<div class="cir"><svg class="ic" style="width:23px;height:23px;fill:none;stroke:#fff;stroke-width:1.9"><use href="#i-' + esc(c.icon || 'wrench') + '"/></svg></div>' +
+          '<div class="cir"><svg class="ic" style="width:23px;height:23px;fill:#fff;stroke:#fff;stroke-width:1.6;stroke-linejoin:round"><use href="#i-' + esc(craftIcon(c.icon)) + '"/></svg></div>' +
           '<b>' + esc(c.name_ar) + '</b><i>من ' + num(c.min_price_egp) + ' جنيه</i></div>';
       }).join('');
       els('#cats .cat').forEach(function (node) {
