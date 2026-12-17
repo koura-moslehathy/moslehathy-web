@@ -251,7 +251,7 @@
         return '<article class="wcard" data-id="' + esc(w.id) + '">' +
           '<div class="wphoto"><img src="' + photoFor(w.photo_url) + '" alt=""><span class="dot"></span></div>' +
           '<div class="winfo"><div class="wname">' + esc(w.full_name) + '</div>' +
-          '<div class="wcraft">' + esc(w.craft_name) + ' <span style="color:#C3CAD6">•</span> <span class="num">' + esc(w.distance_km) + ' كم</span></div>' +
+          '<div class="wcraft">' + esc(w.craft_name) + (w.distance_km != null && w.distance_km !== '' ? ' <span style="color:#C3CAD6">•</span> <span class="num">' + esc(w.distance_km) + ' كم</span>' : '') + '</div>' +
           '<div class="wmeta">' + stars() + ' <span class="num">' + Number(w.rating).toFixed(1) + '</span> <u>(<span class="num">' + num(w.jobs_done) + '</span> شغلانة)</u></div></div>' +
           '<div class="wact"><div class="wprice">من <b><span class="num">' + num(w.min_price_egp) + '</span> جنيه</b></div>' +
           '<div class="wa" data-wa="' + esc(w.whatsapp_phone || w.phone) + '"><svg class="ic" style="width:14px;height:14px;fill:#fff"><use href="#i-wa"/></svg> واتساب</div></div></article>';
