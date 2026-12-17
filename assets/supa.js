@@ -136,7 +136,7 @@
           scheduled_date: body.scheduled_date,
           scheduled_slot: body.scheduled_slot,
           payment_method: body.payment_method,
-          service_price_egp: options.servicePrice || 0
+          service_price_egp: body.service_price_egp || 0
         }
       }).then(function (rows) { return { booking: rows && rows[0] }; });
     }

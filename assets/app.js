@@ -289,6 +289,9 @@
           stars(r.rating) + '</div>' + (r.comment ? '<p>' + esc(r.comment) + '</p>' : '') + '</div>';
       }).join('') || '<div class="empty">لسه مفيش تقييمات</div>';
 
+      var rc = el('#reviewCount');
+      if (rc) rc.textContent = num(reviews.length);
+
       el('#bookBtn').addEventListener('click', function () {
         location.href = 'booking.html?id=' + encodeURIComponent(id) + (selected ? '&service=' + encodeURIComponent(selected) : '');
       });
