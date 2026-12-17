@@ -93,7 +93,14 @@
   }
   function photoFor(file) {
     var known = { 'w1.jpg': 'assets/img/w1.jpg', 'w2.jpg': 'assets/img/w2.jpg', 'w3.jpg': 'assets/img/w3.jpg' };
-    return known[file] || 'assets/img/w1.jpg';
+    var value = String(file == null ? '' : file).trim();
+    if (!value) return 'assets/img/w1.jpg';
+    if (/^https?:\/\//i.test(value) || /^data:image\//i.test(value) || value.indexOf('assets/') === 0) return value;
+    return known[value] || 'assets/img/w1.jpg';
+  }
+  function paymentLabel(method) {
+    var map = { wallet: 'تحويل على المحفظة', vodafone_cash: 'تحويل على المحفظة', cash_on_delivery: 'كاش عند الاستلام' };
+    return map[method] || 'تحويل على المحفظة';
   }
   function stars(n) {
     var count = n || 5, out = '';
@@ -256,7 +263,13 @@
     api('/api/crafts').then(function (data) { state.crafts = data.crafts || []; renderCrafts(); }).catch(function () {});
     loadWorkers();
     el('#searchInput').addEventListener('input', function (e) { state.search = e.target.value.trim(); renderWorkers(); });
-    el('#seeAll').addEventListener('click', function () { state.craft = null; renderCrafts(); loadWorkers(); });
+    el('#seeAll').addEventListener('click', function () {
+      state.craft = null;
+      state.search = '';
+      el('#searchInput').value = '';
+      renderCrafts();
+      loadWorkers();
+    });
   };
 
   pages['details'] = function () {
@@ -264,46 +277,85 @@
     var id = param('id');
     if (!id) { location.replace('home.html'); return; }
 
-    api('/api/workers/' + encodeURIComponent(id)).then(function (data) {
-      var w = data.worker;
-      el('#workerName').textContent = w.full_name;
-      el('#workerCraft').innerHTML = esc(w.headline || w.craft_name) + ' <span style="color:#C3CAD6">•</span> ' + esc(w.area);
-      el('#rateValue').textContent = Number(w.rating).toFixed(1);
-      el('#rateCount').textContent = '(' + num((data.reviews || []).length) + ' تقييم)';
-      el('#statJobs').textContent = num(w.jobs_done);
-      el('#statYears').innerHTML = '<span class="num">' + num(w.years_experience) + '</span> سنين';
-      el('#statYearsLabel').textContent = 'خبرة في ' + w.craft_name;
-      el('#statResponse').innerHTML = '<span class="num">' + num(w.response_minutes || 0) + '</span> دقايق';
-      if (!w.is_available) el('#availPill').classList.add('hidden');
+    el('#backBtn').addEventListener('click', function () {
+      if (history.length > 1) history.back(); else location.href = 'home.html';
+    });
 
-      var services = data.services || [];
-      var selected = services[0] ? services[0].id : null;
-      el('#priceList').innerHTML = services.map(function (s, i) {
-        return '<div class="prow" data-id="' + esc(s.id) + '" style="cursor:pointer' + (i === 0 ? ';background:#FFFAF5' : '') + '">' +
-          '<span>' + esc(s.title_ar) + '</span><b><span class="num">' + num(s.price_egp) + '</span> جنيه</b></div>';
-      }).join('') || '<div class="prow"><span>لسه مفيش أسعار</span></div>';
+    var FAV_KEY = 'moslehathy.favs';
+    function favList() { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); } catch (e) { return []; } }
+    function paintFav() {
+      var on = favList().indexOf(id) > -1;
+      el('#favBtn').classList.toggle('on', on);
+      el('#favBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    el('#favBtn').addEventListener('click', function () {
+      var list = favList(), at = list.indexOf(id);
+      if (at > -1) { list.splice(at, 1); notice('شلناه من المفضلة', 'ok'); }
+      else { list.push(id); notice('اتضاف للمفضلة', 'ok'); }
+      localStorage.setItem(FAV_KEY, JSON.stringify(list));
+      paintFav();
+    });
+    paintFav();
 
-      els('#priceList .prow').forEach(function (row) {
-        row.addEventListener('click', function () {
-          els('#priceList .prow').forEach(function (r) { r.style.background = '#fff'; });
-          row.style.background = '#FFFAF5';
-          selected = row.getAttribute('data-id');
-        });
-      });
+    var state = { reviews: [], expanded: false, selected: null };
 
-      var reviews = data.reviews || [];
-      el('#reviewList').innerHTML = reviews.slice(0, 2).map(function (r) {
+    function renderReviews() {
+      var reviews = state.reviews || [];
+      var shown = state.expanded ? reviews : reviews.slice(0, 2);
+      el('#reviewList').innerHTML = shown.map(function (r) {
         var who = (r.customer && r.customer.full_name) || 'عميل';
         return '<div class="review"><div class="rhead"><div class="rav">' + esc(who.slice(0, 1)) + '</div>' +
           '<div class="rname"><b>' + esc(who) + '</b><i>من ' + esc(String(r.created_at || '').slice(0, 10)) + '</i></div>' +
           stars(r.rating) + '</div>' + (r.comment ? '<p>' + esc(r.comment) + '</p>' : '') + '</div>';
       }).join('') || '<div class="empty">لسه مفيش تقييمات</div>';
+      var toggle = el('#reviewToggle');
+      if (reviews.length > 2) {
+        toggle.classList.remove('hidden');
+        toggle.innerHTML = state.expanded ? 'أقل' : ('شوف الكل (<span class="num">' + num(reviews.length) + '</span>)');
+      } else {
+        toggle.classList.add('hidden');
+      }
+    }
+    el('#reviewToggle').addEventListener('click', function () {
+      state.expanded = !state.expanded;
+      renderReviews();
+    });
 
-      var rc = el('#reviewCount');
-      if (rc) rc.textContent = num(reviews.length);
+    Promise.all([api('/api/workers/' + encodeURIComponent(id)), api('/api/config')]).then(function (results) {
+      var data = results[0];
+      var cfg = results[1] || {};
+      var w = data.worker;
+      el('#feeNote').textContent = num(cfg.booking_fee_egp || 20);
+      el('#workerName').textContent = w.full_name;
+      el('#workerCraft').innerHTML = esc(w.headline || w.craft_name) + ' <span style="color:#5A6678">•</span> ' + esc(w.area || '');
+      el('#rateValue').textContent = Number(w.rating || 0).toFixed(1);
+      el('#rateCount').textContent = '(' + num((data.reviews || []).length) + ' تقييم)';
+      el('#statJobs').textContent = num(w.jobs_done || 0);
+      el('#statYears').innerHTML = '<span class="num">' + num(w.years_experience || 0) + '</span> سنين';
+      el('#statYearsLabel').textContent = 'خبرة في ' + (w.craft_name || '');
+      el('#statResponse').innerHTML = '<span class="num">' + num(w.response_minutes || 0) + '</span> دقايق';
+      if (!w.is_available) el('#availPill').classList.add('hidden');
+
+      var services = data.services || [];
+      state.selected = services[0] ? services[0].id : null;
+      el('#priceList').innerHTML = services.map(function (s, i) {
+        return '<div class="prow" data-id="' + esc(s.id) + '" style="cursor:pointer' + (i === 0 ? ';background:#FFFAF5' : '') + '">' +
+          '<span>' + esc(s.title_ar) + '</span><b><span class="num">' + num(s.price_egp) + '</span> جنيه</b></div>';
+      }).join('') || '<div class="prow"><span>لسه مفيش أسعار</span></div>';
+
+      els('#priceList .prow[data-id]').forEach(function (row) {
+        row.addEventListener('click', function () {
+          els('#priceList .prow').forEach(function (r) { r.style.background = '#fff'; });
+          row.style.background = '#FFFAF5';
+          state.selected = row.getAttribute('data-id');
+        });
+      });
+
+      state.reviews = data.reviews || [];
+      renderReviews();
 
       el('#bookBtn').addEventListener('click', function () {
-        location.href = 'booking.html?id=' + encodeURIComponent(id) + (selected ? '&service=' + encodeURIComponent(selected) : '');
+        location.href = 'booking.html?id=' + encodeURIComponent(id) + (state.selected ? '&service=' + encodeURIComponent(state.selected) : '');
       });
       el('#waBtn').addEventListener('click', function () {
         window.open(waLink(w.whatsapp_phone || w.phone, 'السلام عليكم، عايز أحجز خدمة'), '_blank');
@@ -353,7 +405,7 @@
     });
 
     el('#payRow').innerHTML = [
-      { value: 'vodafone_cash', label: 'فودافون كاش', icon: 'card' },
+      { value: 'vodafone_cash', label: 'تحويل على المحفظة', icon: 'card' },
       { value: 'cash_on_delivery', label: 'كاش عند الاستلام', icon: 'cash' }
     ].map(function (option, index) {
       return '<div class="pay' + (index === 0 ? ' on' : '') + '" data-method="' + option.value + '">' +
@@ -410,7 +462,10 @@
           payment_method: state.payment,
           service_price_egp: state.service ? state.service.price_egp : 0
         }
-      }).then(function () { location.href = 'orders.html?booked=1'; })
+      }).then(function (data) {
+        var created = data && data.booking && data.booking.id;
+        location.href = created ? 'confirmed.html?id=' + encodeURIComponent(created) : 'orders.html?booked=1';
+      })
         .catch(function (err) {
           btn.disabled = false;
           btn.textContent = 'تأكيد الحجز';
@@ -519,24 +574,112 @@
     if (!requireAuth()) return;
     var session = getSession();
     var p = session.profile || {};
+    var savedAddress = null;
+
     el('#pName').textContent = p.full_name || 'مستخدم';
     el('#pPhone').textContent = phoneDisplay(p.phone);
     el('#pAvatar').textContent = (p.full_name || 'م').trim().slice(0, 1);
+
+    function openSheet(title, html) {
+      el('#sheetTitle').textContent = title;
+      el('#sheetBody').innerHTML = html;
+      el('#psheet').classList.add('open');
+    }
+    function closeSheet() { el('#psheet').classList.remove('open'); }
+    el('#sheetClose').addEventListener('click', closeSheet);
+    el('#sheetScrim').addEventListener('click', closeSheet);
 
     api('/api/bookings').then(function (data) {
       var list = data.bookings || [];
       el('#pDone').textContent = num(list.filter(function (b) { return b.status === 'done'; }).length);
       var workers = {};
-      list.forEach(function (b) { workers[b.worker_id] = true; });
+      list.forEach(function (b) { if (b.worker_id) workers[b.worker_id] = true; });
       el('#pWorkers').textContent = num(Object.keys(workers).length);
     }).catch(function () {});
+
+    api('/api/me').then(function (me) { savedAddress = (me && me.address) || null; }).catch(function () {});
+
+    el('#toOrders').addEventListener('click', function () { location.href = 'orders.html'; });
+
+    el('#toAddresses').addEventListener('click', function () {
+      openSheet('عناويني',
+        (savedAddress
+          ? '<div class="kv"><span>العنوان المحفوظ</span><b class="selectable">' + esc(savedAddress) + '</b></div>'
+          : '<p>مفيش عنوان محفوظ لسه. أول عنوان تكتبه في الحجز بيتسجل هنا.</p>') +
+        '<p>العنوان اللي بتكتبه وقت الحجز هو اللي الصنايعي بيوصله.</p>');
+    });
+
+    el('#toPayment').addEventListener('click', function () {
+      openSheet('طريقة الدفع',
+        '<div class="kv"><span>تحويل على المحفظة</span><b>رسوم الحجز</b></div>' +
+        '<div class="kv"><span>كاش عند الاستلام</span><b>سعر الخدمة</b></div>' +
+        '<p>رسوم الحجز بتتحول على رقم الدفع <b class="num selectable">01145237482</b> وقت الحجز، والباقي للصنايعي بعد الخدمة.</p>');
+    });
+
+    el('#toHelp').addEventListener('click', function () {
+      openSheet('المساعدة والدعم',
+        '<div class="kv"><span>إزاي أحجز صنايعي؟</span><b>اختار الصنايعي والخدمة والميعاد</b></div>' +
+        '<div class="kv"><span>إزاي ألغي طلب؟</span><b>من طلباتي، زرار إلغاء الطلب</b></div>' +
+        '<div class="kv"><span>رسوم الحجز</span><b>بتتحول على رقم الدفع</b></div>' +
+        '<p>لو حصلت مشكلة مع صنايعي، كلّمنا من رقم حسابك وهنتابع الطلب.</p>');
+    });
+
+    el('#pEdit').addEventListener('click', function () {
+      var name = prompt('اسمك بالكامل', p.full_name || '');
+      if (!name || !name.trim()) return;
+      var clean = name.trim();
+      api('/api/me', { method: 'PATCH', body: { full_name: clean } }).then(function () {
+        var s = getSession() || {};
+        s.profile = Object.assign({}, s.profile, { full_name: clean });
+        setSession(s);
+        el('#pName').textContent = clean;
+        el('#pAvatar').textContent = clean.slice(0, 1);
+        notice('الاسم اتحدث', 'ok');
+      }).catch(function (err) { notice(err.message, 'err'); });
+    });
 
     el('#logout').addEventListener('click', function () {
       if (!confirm('تسجيل الخروج؟')) return;
       setSession(null);
       location.replace('login.html');
     });
+  };
+
+  pages['confirmed'] = function () {
+    if (!requireAuth()) return;
+    var id = param('id');
     el('#toOrders').addEventListener('click', function () { location.href = 'orders.html'; });
+    el('#toHome').addEventListener('click', function () { location.href = 'home.html'; });
+    if (!id) { location.replace('orders.html'); return; }
+
+    api('/api/bookings/' + encodeURIComponent(id)).then(function (data) {
+      var b = data.booking;
+      var w = b.worker || {};
+      var svc = b.service || {};
+      var servicePrice = Number(b.service_price_egp || 0);
+      var fee = Number(b.booking_fee_egp || 0);
+      var total = Number(b.total_egp || (servicePrice + fee));
+      el('#okNum').textContent = '#' + String(b.id).replace(/-/g, '').slice(0, 8).toUpperCase();
+      el('#okWorker').textContent = (w.full_name || 'صنايعي') + (w.craft_name ? ' — ' + w.craft_name : '');
+      el('#okService').textContent = svc.title_ar || 'خدمة';
+      el('#okWhen').textContent = shortDate(b.scheduled_date) + '، ' + (b.scheduled_slot || '');
+      el('#okAddress').textContent = b.address_text || '—';
+      el('#okServicePrice').textContent = money(servicePrice);
+      el('#okFee').textContent = money(fee);
+      el('#okTotal').textContent = money(total);
+      el('#okPayAmount').textContent = num(fee);
+      el('#okStatus').innerHTML = statusPill(b.status || 'waiting') +
+        '<span class="pill pend" style="margin-right:8px">' + esc(paymentLabel(b.payment_method)) + '</span>';
+      if (b.status && b.status !== 'waiting') {
+        el('#okTitle').textContent = 'حجزك';
+        el('#okSub').textContent = 'تفاصيل الطلب تحت.';
+      }
+    }).catch(function (err) {
+      el('#okTitle').textContent = 'مش لاقيين الحجز';
+      el('#okSub').textContent = err.message || 'افتح طلباتي عشان تشوف حجوزاتك.';
+      el('#okCard').classList.add('hidden');
+      el('#okPayNote').classList.add('hidden');
+    });
   };
 
   document.addEventListener('DOMContentLoaded', function () {
