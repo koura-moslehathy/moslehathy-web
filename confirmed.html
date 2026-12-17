@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المصلحتي — تم الحجز</title>
+<link rel="stylesheet" href="assets/fonts.css?v=1797469901">
+<link rel="stylesheet" href="assets/app.css?v=1797469901">
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#F8FAFC}
+body{font-family:'Cairo',sans-serif;direction:rtl;-webkit-font-smoothing:antialiased;
+  text-rendering:geometricPrecision;font-feature-settings:'kern' 1;}
+.screen{position:relative;width:390px;height:844px;overflow:hidden;display:flex;flex-direction:column;
+  background:#F8FAFC;font-family:'Cairo',sans-serif;color:#0F172A;font-weight:500;}
+.ic{display:block;flex:0 0 auto;width:18px;height:18px}
+img{display:block}
+.num{font-variant-numeric:tabular-nums;unicode-bidi:isolate;direction:ltr;display:inline-block}
+
+.chead{flex:0 0 auto;background:#0F172A;padding:16px 16px 18px;border-radius:0 0 22px 22px;color:#fff;text-align:center}
+.ctitle{font-size:17px;font-weight:900;letter-spacing:-.2px}
+
+.cwrap{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:18px 16px 18px}
+
+.okmark{width:74px;height:74px;border-radius:50%;background:#E6F9EC;display:grid;place-items:center;margin:2px auto 12px;
+  box-shadow:0 8px 20px rgba(14,122,60,.14)}
+.okmark .ic{width:34px;height:34px;color:#0E7A3C;stroke:#0E7A3C;stroke-width:2.6;fill:none}
+h1{font-size:21px;font-weight:900;text-align:center;letter-spacing:-.3px}
+.oksub{font-size:12.5px;color:#556274;font-weight:600;text-align:center;line-height:1.7;margin:7px 10px 16px}
+
+.ocard{background:#fff;border:1px solid #E7EDF5;border-radius:16px;padding:4px 13px;box-shadow:0 4px 12px rgba(15,23,42,.04)}
+.orow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #EDF1F7;
+  font-size:12.5px;color:#556274;font-weight:700}
+.orow:last-child{border-bottom:0}
+.orow b{color:#0F172A;font-weight:800;text-align:left;line-height:1.5}
+.orow.total b{color:#C2410C;font-size:16px;font-weight:900}
+
+.paynote{background:#FFF1E4;border-radius:14px;padding:11px 13px;margin-top:12px;font-size:11.5px;line-height:1.85;
+  color:#B4520B;font-weight:700}
+.paynote b{font-weight:900;color:#8F3F06}
+
+.statwrap{margin-top:12px;display:flex;justify-content:center}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;padding:7px 12px;border-radius:20px}
+.pill i{width:7px;height:7px;border-radius:50%;display:block;background:currentColor}
+.pill.pend{background:#FFF1E4;color:#B4520B}
+.pill.road{background:#E9EEF7;color:#1F3A6B}
+.pill.done{background:#E6F9EC;color:#0E7A3C}
+
+.cfoot{flex:0 0 88px;height:88px;background:#fff;border-top:1px solid #E7EDF5;padding:15px 16px;display:flex;gap:10px;
+  box-shadow:0 -8px 22px rgba(15,23,42,.08)}
+.cta{flex:1;height:58px;border-radius:16px;background:#C2410C;color:#fff;font-family:'Cairo',sans-serif;font-size:16px;
+  font-weight:900;display:flex;align-items:center;justify-content:center;border:0;box-shadow:0 8px 18px rgba(194,65,12,.28)}
+.ghost{width:104px;height:58px;border-radius:16px;background:#fff;border:1.5px solid #E7EDF5;color:#0F172A;
+  font-family:'Cairo',sans-serif;font-size:14px;font-weight:800}
+
+
+html, body { background: #0B1220; }
+body { display: flex; justify-content: center; min-height: 100vh; }
+.screen { box-shadow: 0 24px 60px rgba(0, 0, 0, .45); background: #F8FAFC; }
+
+</style>
+</head>
+<body data-page="confirmed">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6.5L9.2 17.5 4 12.3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3.2 2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+ </defs>
+</svg>
+
+<div class="screen">
+
+<header class="chead"><div class="ctitle">تم الحجز</div></header>
+
+<div class="cwrap">
+  <div class="okmark"><svg class="ic" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><use href="#i-check"/></svg></div>
+  <h1 id="okTitle">تم تأكيد حجزك</h1>
+  <p class="oksub" id="okSub">الصنايعي هيوصلك في الميعاد اللي اخترته. رقم الطلب والتفاصيل تحت.</p>
+
+  <div class="ocard" id="okCard">
+    <div class="orow"><span>رقم الطلب</span><b class="num selectable" id="okNum">—</b></div>
+    <div class="orow"><span>الصنايعي</span><b id="okWorker">—</b></div>
+    <div class="orow"><span>الخدمة</span><b id="okService">—</b></div>
+    <div class="orow"><span>الميعاد</span><b id="okWhen">—</b></div>
+    <div class="orow"><span>العنوان</span><b class="selectable" id="okAddress">—</b></div>
+    <div class="orow"><span>سعر الخدمة</span><b class="num" id="okServicePrice">—</b></div>
+    <div class="orow"><span>رسوم الحجز (بتتحول دلوقتي)</span><b class="num" id="okFee">—</b></div>
+    <div class="orow total"><span>الإجمالي</span><b class="num" id="okTotal">—</b></div>
+  </div>
+
+  <div class="paynote" id="okPayNote">
+    حوّل <b id="okPayAmount">20</b> جنيه رسوم الحجز على رقم الدفع <b class="num selectable">01145237482</b>، والباقي للصنايعي بعد الخدمة.
+  </div>
+
+  <div class="statwrap" id="okStatus"></div>
+</div>
+
+<div class="cfoot">
+  <button class="cta" id="toOrders" type="button">طلباتي</button>
+  <button class="ghost" id="toHome" type="button">الرئيسية</button>
+</div>
+
+</div>
+<div id="notice" class="notice hidden" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99;max-width:360px"></div>
+<script src="assets/config.js?v=1797469901"></script>
+<script src="assets/supa.js?v=1797469901"></script>
+<script src="assets/app.js?v=1797469901"></script>
+</body>
+</html>
