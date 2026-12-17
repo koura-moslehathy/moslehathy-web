@@ -21,3 +21,6 @@ button:disabled { opacity: .55; cursor: default; }
 .loading { text-align: center; padding: 26px 0; color: #8A94A6; font-size: 12.5px; font-weight: 700; }
 .empty { text-align: center; padding: 34px 24px; color: #8A94A6; font-size: 13px; font-weight: 600; line-height: 1.8; }
 a.plain { text-decoration: none; color: inherit; }
+.stars { display: flex; flex-direction: row-reverse; align-items: center; gap: 1.5px; }
+.stars .ic { width: 12px; height: 12px; fill: #F59E0B; color: #F59E0B; }
+.wmeta .num, .wmeta u { white-space: nowrap; }
