@@ -339,6 +339,16 @@
       });
     });
 
+    el('#payRow').innerHTML = [
+      { value: 'vodafone_cash', label: 'فودافون كاش', icon: 'card' },
+      { value: 'cash_on_delivery', label: 'كاش عند الاستلام', icon: 'cash' }
+    ].map(function (option, index) {
+      return '<div class="pay' + (index === 0 ? ' on' : '') + '" data-method="' + option.value + '">' +
+        '<div class="pic"><svg class="ic" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9"><use href="#i-' + option.icon + '"/></svg></div>' +
+        '<span>' + option.label + '</span>' +
+        '<div class="tick"><svg class="ic" style="width:10px;height:10px;stroke:#fff;fill:none;stroke-width:3.2"><use href="#i-check"/></svg></div></div>';
+    }).join('');
+
     els('#payRow .pay').forEach(function (pay) {
       pay.addEventListener('click', function () {
         els('#payRow .pay').forEach(function (p) { p.classList.remove('on'); });
