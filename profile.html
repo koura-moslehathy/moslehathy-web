@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>المصلحتي — حسابي</title>
-<link rel="stylesheet" href="assets/fonts.css?v=1797468122">
-<link rel="stylesheet" href="assets/app.css?v=1797468122">
+<link rel="stylesheet" href="assets/fonts.css?v=1797469901">
+<link rel="stylesheet" href="assets/app.css?v=1797469901">
 <style>
 
 *{margin:0;padding:0;box-sizing:border-box}
@@ -15,7 +15,7 @@ body{font-family:'Cairo',sans-serif;direction:rtl;-webkit-font-smoothing:antiali
 .screen{position:relative;width:390px;height:844px;overflow:hidden;background:#F8FAFC;
   font-family:'Cairo',sans-serif;color:#0F172A;font-weight:500;}
 .ic{display:block;flex:0 0 auto;width:18px;height:18px}
-.cta{flex:1;height:58px;border-radius:16px;background:#F97316;color:#fff;font-family:'Cairo',sans-serif;
+.cta{flex:1;height:58px;border-radius:16px;background:#C2410C;color:#fff;font-family:'Cairo',sans-serif;
   font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:6px;
   box-shadow:0 8px 18px rgba(249,115,22,.35);border:0}
 img{display:block}
@@ -23,9 +23,9 @@ img{display:block}
 .tabbar{position:absolute;bottom:0;right:0;left:0;height:76px;background:#fff;
   border-top:1px solid #E7EDF5;display:flex;align-items:center;padding:0 12px 6px;
   box-shadow:0 -6px 20px rgba(15,23,42,.05)}
-.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#93A0B4;font-size:10.5px;font-weight:700}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#5A6678;font-size:10.5px;font-weight:700}
 .tab .ic{width:21px;height:21px}
-.tab.on{color:#F97316}
+.tab.on{color:#C2410C}
 .tab.on .ic{stroke-width:2.2}
 
 
@@ -36,18 +36,18 @@ img{display:block}
 .pbtn{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center}
 .pbtn .ic{width:16px;height:16px;color:#fff}
 .pcard{display:flex;align-items:center;gap:12px;margin-top:14px;padding-bottom:18px}
-.pava{width:62px;height:62px;border-radius:50%;background:#F97316;display:grid;place-items:center;font-size:26px;
+.pava{width:62px;height:62px;border-radius:50%;background:#C2410C;display:grid;place-items:center;font-size:26px;
   font-weight:900;color:#fff;border:3px solid rgba(255,255,255,.18);flex:0 0 62px}
 .pcard b{display:block;font-size:18px;font-weight:900;letter-spacing:-.2px}
-.pcard i{font-style:normal;display:block;font-size:12.5px;color:#94A3B8;font-weight:600;margin-top:2px}
-.pedit{margin-right:auto;font-size:11px;font-weight:800;color:#F97316;background:rgba(249,115,22,.14);
+.pcard i{font-style:normal;display:block;font-size:12.5px;color:#5A6678;font-weight:600;margin-top:2px}
+.pedit{margin-right:auto;font-size:11px;font-weight:800;color:#C2410C;background:rgba(249,115,22,.14);border:0;font-family:'Cairo',sans-serif;
   padding:7px 11px;border-radius:9px}
 .pstats{display:flex;background:#fff;border-radius:16px;padding:12px 4px;transform:translateY(18px);
   box-shadow:0 10px 24px rgba(15,23,42,.14);color:#0F172A}
 .pstat{flex:1;text-align:center;border-left:1px solid #EDF1F7}
 .pstat:last-child{border-left:0}
 .pstat b{display:block;font-size:16px;font-weight:900}
-.pstat span{display:block;font-size:10.5px;color:#8A94A6;font-weight:700;margin-top:1px}
+.pstat span{display:block;font-size:10.5px;color:#5C6878;font-weight:700;margin-top:1px}
 .pwrap{padding:32px 16px 0}
 .group{background:#fff;border:1px solid #E7EDF5;border-radius:16px;overflow:hidden;margin-bottom:12px}
 .item{display:flex;align-items:center;gap:11px;padding:0 13px;height:56px;border-bottom:1px solid #F0F3F8;
@@ -58,7 +58,7 @@ img{display:block}
 .item.red{color:#D92D20}
 .item.red .ic{color:#D92D20}
 .item.green{color:#0E7A3C}
-.item.green .ic{color:#25D366;fill:#25D366}
+.item.green .ic{color:#0B6E4F;fill:#0B6E4F}
 .pfoot{text-align:center;font-size:10.5px;color:#A7B0C0;font-weight:700;margin-top:6px}
 
 
@@ -115,7 +115,7 @@ body { display: flex; justify-content: center; min-height: 100vh; }
       <b id="pName">مستخدم</b>
       <i id="pPhone"></i>
     </div>
-    <div class="pedit">تعديل</div>
+    <button class="pedit" id="pEdit" type="button">تعديل</button>
   </div>
   <div class="pstats">
     <div class="pstat"><b id="pDone">0</b><span>حجوزات خلصتها</span></div>
@@ -124,9 +124,25 @@ body { display: flex; justify-content: center; min-height: 100vh; }
 </header>
 
 <div class="pwrap">
-  <div class="group"><div class="item " id="toOrders"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-receipt"/></svg> <span>حجوزاتي</span><span class="chev"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-back"/></svg></span></div><div class="item "><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pin"/></svg> <span>العناوين المحفوظة</span><span class="chev"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-back"/></svg></span></div><div class="item "><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-card"/></svg> <span>طريقة الدفع</span><span class="chev"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-back"/></svg></span></div><div class="item "><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-star"/></svg> <span>كود الخصم</span><span class="chev"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-back"/></svg></span></div></div>
-  <div class="group"><div class="item "><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-help"/></svg> <span>المساعدة والدعم</span><span class="chev"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-back"/></svg></span></div><div class="item green"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-wa"/></svg> <span>كلمنا على واتساب</span></div><div class="item red" id="logout"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-out"/></svg> <span>تسجيل الخروج</span></div></div>
+  <div class="group">
+    <div class="item" id="toOrders"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-receipt"/></svg> <span>حجوزاتي</span><span class="chev"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-back"/></svg></span></div>
+    <div class="item" id="toAddresses"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pin"/></svg> <span>عناويني</span><span class="chev"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-back"/></svg></span></div>
+    <div class="item" id="toPayment"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-card"/></svg> <span>طريقة الدفع</span><span class="chev"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-back"/></svg></span></div>
+  </div>
+  <div class="group">
+    <div class="item" id="toHelp"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-help"/></svg> <span>المساعدة والدعم</span><span class="chev"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-back"/></svg></span></div>
+    <div class="item red" id="logout"><svg class="ic " fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#i-out"/></svg> <span>تسجيل الخروج</span></div>
+  </div>
   <div class="pfoot">المصلحتي · الإصدار <span class="num" style="margin-right:5px">1.0</span></div>
+</div>
+
+<div class="psheet" id="psheet">
+  <div class="scrim" id="sheetScrim"></div>
+  <div class="card">
+    <button class="close" id="sheetClose" type="button" aria-label="قفل">✕</button>
+    <h3 id="sheetTitle"></h3>
+    <div id="sheetBody"></div>
+  </div>
 </div>
 
 <nav class="tabbar">
@@ -137,8 +153,8 @@ body { display: flex; justify-content: center; min-height: 100vh; }
 
 </div>
 <div id="notice" class="notice hidden" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99;max-width:360px"></div>
-<script src="assets/config.js?v=1797468122"></script>
-<script src="assets/supa.js?v=1797468122"></script>
-<script src="assets/app.js?v=1797468122"></script>
+<script src="assets/config.js?v=1797469901"></script>
+<script src="assets/supa.js?v=1797469901"></script>
+<script src="assets/app.js?v=1797469901"></script>
 </body>
 </html>
